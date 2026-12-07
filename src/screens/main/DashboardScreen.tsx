@@ -12,6 +12,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { getWaterRecords } from '../../services/waterService';
 import { getExerciseRecords } from '../../services/exerciseService';
+import { getSleepRecords } from '../../services/sleepService';
+import { getMealRecords } from '../../services/mealService';
 
 const WATER_GOAL = 2000;
 const EXERCISE_GOAL = 60;
@@ -21,6 +23,9 @@ export default function DashboardScreen() {
 
   const [waterTotal, setWaterTotal] = useState(0);
   const [exerciseTotal, setExerciseTotal] = useState(0);
+  const [sleepTotal, setSleepTotal] = useState(0);
+  const [mealCount, setMealCount] = useState(0);
+const [mealCalories, setMealCalories] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -50,10 +55,17 @@ export default function DashboardScreen() {
       setLoading(true);
       setError('');
 
-      const [waterRecords, exerciseRecords] = await Promise.all([
-        getWaterRecords(user.uid),
-        getExerciseRecords(user.uid),
-      ]);
+      const [
+  waterRecords,
+  exerciseRecords,
+  sleepRecords,
+  mealRecords,
+] = await Promise.all([
+  getWaterRecords(user.uid),
+  getExerciseRecords(user.uid),
+  getSleepRecords(user.uid),
+  getMealRecords(user.uid),
+]);
 
       const todayWater = waterRecords
         .filter((record) => record.date === today)
@@ -67,8 +79,28 @@ export default function DashboardScreen() {
           0,
         );
 
+        const todaySleep = sleepRecords
+  .filter((record) => record.date === today)
+  .reduce(
+    (total, record) => total + Number(record.totalMinutes || 0),
+    0,
+  );
+
+  const todayMeals = mealRecords.filter(
+  (record) => record.date === today,
+);
+
+const todayMealCalories = todayMeals.reduce(
+  (total, record) => total + Number(record.calories || 0),
+  0,
+);
+
       setWaterTotal(todayWater);
       setExerciseTotal(todayExercise);
+      setSleepTotal(todaySleep);
+      setMealCount(todayMeals.length);
+setMealCalories(todayMealCalories);
+
     } catch (err) {
       console.error('Dashboard loading error:', err);
       setError('Unable to load your wellness data.');
@@ -172,25 +204,55 @@ export default function DashboardScreen() {
         </>
       )}
 
-      {/* Sleep Card - Coming Later */}
-      <View style={styles.card}>
-        <Text style={styles.cardIcon}>😴</Text>
-        <Text style={styles.cardTitle}>Sleep</Text>
-        <Text style={styles.cardValue}>0 hours</Text>
-        <Text style={styles.cardDescription}>
-          Get enough rest every night
-        </Text>
-      </View>
+      {/* Sleep Card */}
+<View style={styles.card}>
+  <Text style={styles.cardIcon}>😴</Text>
+
+  <Text style={styles.cardTitle}>Sleep</Text>
+
+  <Text style={styles.cardValue}>
+    {Math.floor(sleepTotal / 60)}h {sleepTotal % 60}m / 8h
+  </Text>
+
+  <View style={styles.progressBackground}>
+    <View
+      style={[
+        styles.progressFill,
+        {
+          width: `${Math.min((sleepTotal / 480) * 100, 100)}%`,
+        },
+      ]}
+    />
+  </View>
+
+  <Text style={styles.progressText}>
+    {Math.round(Math.min((sleepTotal / 480) * 100, 100))}% of daily goal
+  </Text>
+
+  <Text style={styles.cardDescription}>
+    Get enough rest every night
+  </Text>
+</View>
 
       {/* Meals Card - Coming Later */}
-      <View style={styles.card}>
-        <Text style={styles.cardIcon}>🍎</Text>
-        <Text style={styles.cardTitle}>Meals</Text>
-        <Text style={styles.cardValue}>No meals logged</Text>
-        <Text style={styles.cardDescription}>
-          Maintain a balanced diet
-        </Text>
-      </View>
+      {/* Meals Card */}
+<View style={styles.card}>
+  <Text style={styles.cardIcon}>🍎</Text>
+
+  <Text style={styles.cardTitle}>Meals</Text>
+
+  <Text style={styles.cardValue}>
+    {mealCount} Meals Today
+  </Text>
+
+  <Text style={styles.mealCalories}>
+    {mealCalories} kcal
+  </Text>
+
+  <Text style={styles.cardDescription}>
+    Total calories from today's meals
+  </Text>
+</View>
     </ScrollView>
   );
 }
@@ -263,6 +325,13 @@ const styles = StyleSheet.create({
     color: '#168C70',
     marginTop: 8,
   },
+
+  mealCalories: {
+  fontSize: 18,
+  fontWeight: 'bold',
+  color: '#E69A35',
+  marginTop: 8,
+},
 
   progressBackground: {
     height: 9,
