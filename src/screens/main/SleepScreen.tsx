@@ -1,5 +1,6 @@
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
+
 import {
   View,
   Text,
@@ -10,9 +11,11 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
+
 import { useFocusEffect } from '@react-navigation/native';
 
 import { useAuth } from '../../context/AuthContext';
+
 import {
   addSleepRecord,
   getSleepRecords,
@@ -30,12 +33,15 @@ export default function SleepScreen() {
   const [hours, setHours] = useState('');
   const [minutes, setMinutes] = useState('');
   const [date, setDate] = useState(getTodayDate());
+
   const [editingId, setEditingId] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   function getTodayDate() {
     const now = new Date();
+
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
@@ -43,11 +49,16 @@ export default function SleepScreen() {
     return `${year}-${month}-${day}`;
   }
 
+  // Load sleep records
   const loadRecords = async () => {
-    if (!user?.uid) return;
+    if (!user?.uid) {
+      setRecords([]);
+      return;
+    }
 
     try {
       setLoading(true);
+
       const data = await getSleepRecords(user.uid);
       setRecords(data);
     } catch (error) {
@@ -64,6 +75,7 @@ export default function SleepScreen() {
     }, [user?.uid]),
   );
 
+  // Calculate today's sleep
   const today = getTodayDate();
 
   const todayRecords = records.filter(
@@ -84,6 +96,7 @@ export default function SleepScreen() {
     1,
   );
 
+  // Reset form
   const resetForm = () => {
     setHours('');
     setMinutes('');
@@ -91,6 +104,7 @@ export default function SleepScreen() {
     setEditingId(null);
   };
 
+  // Add or update sleep record
   const handleSave = async () => {
     if (!user?.uid) {
       Alert.alert('Error', 'Please login again.');
@@ -115,7 +129,10 @@ export default function SleepScreen() {
       (sleepHours === 24 && sleepMinutes > 0) ||
       (sleepHours === 0 && sleepMinutes === 0)
     ) {
-      Alert.alert('Invalid Duration', 'Enter valid sleep hours and minutes.');
+      Alert.alert(
+        'Invalid Duration',
+        'Enter valid sleep hours and minutes.',
+      );
       return;
     }
 
@@ -134,7 +151,11 @@ export default function SleepScreen() {
           sleepMinutes,
           date,
         );
-        Alert.alert('Success', 'Sleep record updated successfully.');
+
+        Alert.alert(
+          'Success',
+          'Sleep record updated successfully.',
+        );
       } else {
         await addSleepRecord(
           user.uid,
@@ -142,7 +163,11 @@ export default function SleepScreen() {
           sleepMinutes,
           date,
         );
-        Alert.alert('Success', 'Sleep record added successfully.');
+
+        Alert.alert(
+          'Success',
+          'Sleep record added successfully.',
+        );
       }
 
       resetForm();
@@ -155,6 +180,7 @@ export default function SleepScreen() {
     }
   };
 
+  // Select record for editing
   const handleEdit = (record: SleepRecord) => {
     setHours(String(record.durationHours));
     setMinutes(String(record.durationMinutes));
@@ -162,19 +188,25 @@ export default function SleepScreen() {
     setEditingId(record.id);
   };
 
+  // Delete sleep record
   const handleDelete = (recordId: string) => {
     Alert.alert(
       'Delete Sleep Record',
       'Are you sure you want to delete this record?',
       [
-        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
         {
           text: 'Delete',
           style: 'destructive',
           onPress: async () => {
             try {
               await deleteSleepRecord(recordId);
+
               await loadRecords();
+
               Alert.alert('Success', 'Sleep record deleted.');
             } catch (error) {
               console.error('Sleep delete error:', error);
@@ -186,13 +218,25 @@ export default function SleepScreen() {
     );
   };
 
+  // Render sleep record
   const renderRecord = ({ item }: { item: SleepRecord }) => (
     <View style={styles.recordCard}>
+      <View style={styles.recordIcon}>
+        <Text style={styles.recordEmoji}>😴</Text>
+      </View>
+
       <View style={styles.recordInfo}>
         <Text style={styles.recordDuration}>
-          😴 {item.durationHours}h {item.durationMinutes}m
+          {item.durationHours}h {item.durationMinutes}m
         </Text>
-        <Text style={styles.recordDate}>{item.date}</Text>
+
+        <Text style={styles.recordSubtitle}>
+          Sleep Duration
+        </Text>
+
+        <Text style={styles.recordDate}>
+          {item.date}
+        </Text>
       </View>
 
       <View style={styles.actions}>
@@ -219,18 +263,59 @@ export default function SleepScreen() {
       data={records}
       keyExtractor={(item) => item.id}
       renderItem={renderRecord}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+
       ListHeaderComponent={
         <View>
-          <Text style={styles.heading}>Sleep Tracker 😴</Text>
-          <Text style={styles.subtitle}>
-            Track your daily sleeping hours
-          </Text>
+          {/* Header */}
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.headerSmall}>
+                REST & RECOVERY
+              </Text>
 
+              <Text style={styles.headerTitle}>
+                Sleep Tracker
+              </Text>
+
+              <Text style={styles.headerSubtitle}>
+                Better sleep, healthier life.
+              </Text>
+            </View>
+
+            <View style={styles.headerIcon}>
+              <Text style={styles.headerEmoji}>🌙</Text>
+            </View>
+          </View>
+
+          {/* Sleep Summary */}
           <View style={styles.summaryCard}>
-            <Text style={styles.summaryTitle}>Today's Sleep</Text>
-            <Text style={styles.summaryValue}>
-              {todayHours}h {todayMinutes}m
-            </Text>
+            <View style={styles.summaryTop}>
+              <View>
+                <Text style={styles.summaryLabel}>
+                  TODAY'S SLEEP
+                </Text>
+
+                <Text style={styles.summaryValue}>
+                  {todayHours}h {todayMinutes}m
+                </Text>
+
+                <Text style={styles.goalText}>
+                  Daily Goal: 8 hours
+                </Text>
+              </View>
+
+              <View style={styles.progressCircle}>
+                <Text style={styles.progressPercentage}>
+                  {Math.round(progress * 100)}%
+                </Text>
+
+                <Text style={styles.progressCaption}>
+                  Completed
+                </Text>
+              </View>
+            </View>
 
             <View style={styles.progressBackground}>
               <View
@@ -241,44 +326,74 @@ export default function SleepScreen() {
               />
             </View>
 
-            <Text style={styles.goalText}>
-              {Math.round(progress * 100)}% of 8-hour goal
+            <Text style={styles.progressMessage}>
+              {progress >= 1
+                ? 'Great! You reached your sleep goal.'
+                : `${Math.floor((DAILY_GOAL * 60 - todayTotalMinutes) / 60)}h ${(DAILY_GOAL * 60 - todayTotalMinutes) % 60}m more to reach your goal`}
             </Text>
           </View>
 
+          {/* Add Sleep Form */}
           <View style={styles.formCard}>
-            <Text style={styles.formTitle}>
-              {editingId ? 'Edit Sleep Record' : 'Add Sleep Record'}
+            <View style={styles.formHeading}>
+              <View>
+                <Text style={styles.formTitle}>
+                  {editingId
+                    ? 'Edit Sleep Record'
+                    : 'Add Sleep Record'}
+                </Text>
+
+                <Text style={styles.formSubtitle}>
+                  Record your sleeping hours
+                </Text>
+              </View>
+
+              <Text style={styles.formEmoji}>🛌</Text>
+            </View>
+
+            <Text style={styles.label}>
+              Sleep Hours
             </Text>
 
-            <Text style={styles.label}>Sleep Hours</Text>
             <TextInput
               style={styles.input}
               placeholder="Enter hours"
+              placeholderTextColor="#9BAAA3"
               keyboardType="number-pad"
               value={hours}
               onChangeText={setHours}
             />
 
-            <Text style={styles.label}>Sleep Minutes</Text>
+            <Text style={styles.label}>
+              Sleep Minutes
+            </Text>
+
             <TextInput
               style={styles.input}
               placeholder="Enter minutes (0 - 59)"
+              placeholderTextColor="#9BAAA3"
               keyboardType="number-pad"
               value={minutes}
               onChangeText={setMinutes}
             />
 
-            <Text style={styles.label}>Sleep Date (YYYY-MM-DD)</Text>
+            <Text style={styles.label}>
+              Sleep Date (YYYY-MM-DD)
+            </Text>
+
             <TextInput
               style={styles.input}
-              placeholder="2026-12-07"
+              placeholder="2026-12-08"
+              placeholderTextColor="#9BAAA3"
               value={date}
               onChangeText={setDate}
             />
 
             <TouchableOpacity
-              style={styles.saveButton}
+              style={[
+                styles.saveButton,
+                saving && styles.disabledButton,
+              ]}
               onPress={handleSave}
               disabled={saving}
             >
@@ -286,7 +401,9 @@ export default function SleepScreen() {
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
                 <Text style={styles.saveButtonText}>
-                  {editingId ? 'Update Record' : 'Add Sleep Record'}
+                  {editingId
+                    ? 'Update Record'
+                    : '+ Add Sleep Record'}
                 </Text>
               )}
             </TouchableOpacity>
@@ -296,12 +413,31 @@ export default function SleepScreen() {
                 style={styles.cancelButton}
                 onPress={resetForm}
               >
-                <Text style={styles.cancelText}>Cancel Edit</Text>
+                <Text style={styles.cancelText}>
+                  Cancel Editing
+                </Text>
               </TouchableOpacity>
             )}
           </View>
 
-          <Text style={styles.listTitle}>Sleep History</Text>
+          {/* History Heading */}
+          <View style={styles.historyHeading}>
+            <View>
+              <Text style={styles.listTitle}>
+                Sleep History
+              </Text>
+
+              <Text style={styles.historySubtitle}>
+                Your recorded sleeping hours
+              </Text>
+            </View>
+
+            <View style={styles.countBadge}>
+              <Text style={styles.countText}>
+                {records.length}
+              </Text>
+            </View>
+          </View>
 
           {loading && (
             <ActivityIndicator
@@ -312,14 +448,31 @@ export default function SleepScreen() {
           )}
         </View>
       }
+
       ListEmptyComponent={
-  loading ? undefined : (
-    <Text style={styles.emptyText}>
-      No sleep records yet. Add your first record!
-    </Text>
-  )
-}
+        loading ? undefined : (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyEmoji}>😴</Text>
+
+            <Text style={styles.emptyTitle}>
+              No Sleep Records Yet
+            </Text>
+
+            <Text style={styles.emptyText}>
+              Add your first sleep record and start
+              tracking your sleeping routine!
+            </Text>
+          </View>
+        )
+      }
+
       contentContainerStyle={styles.content}
+
+      ListFooterComponent={
+        <Text style={styles.footerText}>
+          Good sleep is the foundation of good health.
+        </Text>
+      }
     />
   );
 }
@@ -327,156 +480,369 @@ export default function SleepScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F2FAF7',
+    backgroundColor: '#F4F9F6',
   },
+
   content: {
-    padding: 20,
-    paddingBottom: 35,
+    paddingBottom: 30,
   },
-  heading: {
-    fontSize: 25,
-    fontWeight: 'bold',
-    color: '#203D35',
-    marginTop: 35,
-  },
-  subtitle: {
-    color: '#82928B',
-    marginTop: 5,
-    marginBottom: 20,
-  },
-  summaryCard: {
+
+  header: {
     backgroundColor: '#168C70',
-    padding: 20,
-    borderRadius: 18,
-    marginBottom: 20,
-  },
-  summaryTitle: {
-    color: '#D9F5EA',
-    fontSize: 16,
-  },
-  summaryValue: {
-    color: '#FFFFFF',
-    fontSize: 30,
-    fontWeight: 'bold',
-    marginVertical: 10,
-  },
-  progressBackground: {
-    height: 9,
-    backgroundColor: '#B4DCCF',
-    borderRadius: 10,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-  },
-  goalText: {
-    color: '#FFFFFF',
-    marginTop: 8,
-    fontSize: 12,
-  },
-  formCard: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
-    borderRadius: 18,
-    marginBottom: 20,
-  },
-  formTitle: {
-    fontSize: 19,
-    fontWeight: 'bold',
-    color: '#203D35',
-    marginBottom: 15,
-  },
-  label: {
-    color: '#203D35',
-    fontWeight: '600',
-    marginBottom: 7,
-    marginTop: 10,
-  },
-  input: {
-    backgroundColor: '#F2FAF7',
-    borderWidth: 1,
-    borderColor: '#DCEBE4',
-    borderRadius: 10,
-    padding: 13,
-    fontSize: 15,
-  },
-  saveButton: {
-    backgroundColor: '#168C70',
-    padding: 15,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  saveButtonText: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  cancelButton: {
-    padding: 12,
-    alignItems: 'center',
-  },
-  cancelText: {
-    color: '#168C70',
-    fontWeight: 'bold',
-  },
-  listTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#203D35',
-    marginBottom: 15,
-  },
-  recordCard: {
-    backgroundColor: '#FFFFFF',
-    padding: 16,
-    borderRadius: 14,
-    marginBottom: 12,
+    paddingHorizontal: 22,
+    paddingTop: 58,
+    paddingBottom: 30,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+
+  headerSmall: {
+    color: '#D4F2E7',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+  },
+
+  headerTitle: {
+    color: '#FFFFFF',
+    fontSize: 27,
+    fontWeight: 'bold',
+    marginTop: 8,
+  },
+
+  headerSubtitle: {
+    color: '#E1F5ED',
+    fontSize: 13,
+    marginTop: 6,
+  },
+
+  headerIcon: {
+    width: 62,
+    height: 62,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  headerEmoji: {
+    fontSize: 34,
+  },
+
+  summaryCard: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 18,
+    marginTop: 20,
+    padding: 20,
+    borderRadius: 20,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+  },
+
+  summaryTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  summaryLabel: {
+    color: '#82938A',
+    fontSize: 11,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+  },
+
+  summaryValue: {
+    fontSize: 31,
+    fontWeight: 'bold',
+    color: '#168C70',
+    marginTop: 9,
+  },
+
+  goalText: {
+    color: '#84928B',
+    fontSize: 13,
+    marginTop: 5,
+  },
+
+  progressCircle: {
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    backgroundColor: '#E5F5EE',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  progressPercentage: {
+    color: '#168C70',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+
+  progressCaption: {
+    color: '#71847A',
+    fontSize: 9,
+    marginTop: 2,
+  },
+
+  progressBackground: {
+    height: 11,
+    backgroundColor: '#E6F0EA',
+    borderRadius: 10,
+    marginTop: 20,
+    overflow: 'hidden',
+  },
+
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#168C70',
+    borderRadius: 10,
+  },
+
+  progressMessage: {
+    color: '#168C70',
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 11,
+  },
+
+  formCard: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 18,
+    marginTop: 20,
+    padding: 20,
+    borderRadius: 20,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+  },
+
+  formHeading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 17,
+  },
+
+  formTitle: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: '#263B35',
+  },
+
+  formSubtitle: {
+    color: '#8A9991',
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  formEmoji: {
+    fontSize: 30,
+  },
+
+  label: {
+    color: '#34483F',
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 9,
+    marginTop: 12,
+  },
+
+  input: {
+    backgroundColor: '#F5F9F6',
+    borderWidth: 1,
+    borderColor: '#DFEAE2',
+    borderRadius: 12,
+    padding: 15,
+    fontSize: 15,
+    color: '#263B35',
+  },
+
+  saveButton: {
+    backgroundColor: '#168C70',
+    padding: 16,
+    borderRadius: 13,
+    alignItems: 'center',
+    marginTop: 20,
+  },
+
+  disabledButton: {
+    opacity: 0.6,
+  },
+
+  saveButtonText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+
+  cancelButton: {
+    padding: 12,
+    alignItems: 'center',
+  },
+
+  cancelText: {
+    color: '#D9534F',
+    fontWeight: 'bold',
+  },
+
+  historyHeading: {
+    marginHorizontal: 20,
+    marginTop: 25,
+    marginBottom: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  listTitle: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: '#263B35',
+  },
+
+  historySubtitle: {
+    color: '#89978F',
+    fontSize: 12,
+    marginTop: 4,
+  },
+
+  countBadge: {
+    minWidth: 35,
+    height: 35,
+    borderRadius: 18,
+    backgroundColor: '#DDF2E8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+
+  countText: {
+    color: '#168C70',
+    fontWeight: 'bold',
+  },
+
+  recordCard: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 18,
+    marginBottom: 12,
+    padding: 15,
+    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+  },
+
+  recordIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 15,
+    backgroundColor: '#E5F5EE',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+
+  recordEmoji: {
+    fontSize: 25,
+  },
+
   recordInfo: {
     flex: 1,
   },
+
   recordDuration: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: 'bold',
-    color: '#203D35',
+    color: '#263B35',
   },
-  recordDate: {
-    color: '#82928B',
-    marginTop: 5,
+
+  recordSubtitle: {
     fontSize: 12,
+    color: '#168C70',
+    marginTop: 4,
   },
+
+  recordDate: {
+    color: '#96A29B',
+    marginTop: 4,
+    fontSize: 11,
+  },
+
   actions: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
   },
+
   editButton: {
     backgroundColor: '#168C70',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
     borderRadius: 8,
   },
+
   deleteButton: {
     backgroundColor: '#D9534F',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
     borderRadius: 8,
   },
+
   actionText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
-    fontSize: 12,
+    fontSize: 11,
   },
+
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 18,
+    padding: 25,
+    borderRadius: 16,
+    alignItems: 'center',
+  },
+
+  emptyEmoji: {
+    fontSize: 38,
+    marginBottom: 10,
+  },
+
+  emptyTitle: {
+    color: '#34483F',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
   emptyText: {
-    color: '#82928B',
+    color: '#89978F',
     textAlign: 'center',
-    padding: 20,
+    fontSize: 12,
+    lineHeight: 19,
+    marginTop: 7,
   },
+
   loader: {
     marginVertical: 15,
+  },
+
+  footerText: {
+    textAlign: 'center',
+    color: '#96A29B',
+    fontSize: 11,
+    marginTop: 15,
+    marginBottom: 15,
   },
 });

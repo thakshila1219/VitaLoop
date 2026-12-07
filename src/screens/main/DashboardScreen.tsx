@@ -17,6 +17,7 @@ import { getMealRecords } from '../../services/mealService';
 
 const WATER_GOAL = 2000;
 const EXERCISE_GOAL = 60;
+const SLEEP_GOAL = 480;
 
 export default function DashboardScreen() {
   const { user } = useAuth();
@@ -25,11 +26,10 @@ export default function DashboardScreen() {
   const [exerciseTotal, setExerciseTotal] = useState(0);
   const [sleepTotal, setSleepTotal] = useState(0);
   const [mealCount, setMealCount] = useState(0);
-const [mealCalories, setMealCalories] = useState(0);
+  const [mealCalories, setMealCalories] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Get today's date using local timezone
   const getTodayDate = () => {
     const now = new Date();
     const year = now.getFullYear();
@@ -47,29 +47,34 @@ const [mealCalories, setMealCalories] = useState(0);
     day: 'numeric',
   });
 
-  // Load today's water and exercise records
   const loadDashboardData = useCallback(async () => {
-    if (!user?.uid) return;
+    if (!user?.uid) {
+      setLoading(false);
+      return;
+    }
 
     try {
       setLoading(true);
       setError('');
 
       const [
-  waterRecords,
-  exerciseRecords,
-  sleepRecords,
-  mealRecords,
-] = await Promise.all([
-  getWaterRecords(user.uid),
-  getExerciseRecords(user.uid),
-  getSleepRecords(user.uid),
-  getMealRecords(user.uid),
-]);
+        waterRecords,
+        exerciseRecords,
+        sleepRecords,
+        mealRecords,
+      ] = await Promise.all([
+        getWaterRecords(user.uid),
+        getExerciseRecords(user.uid),
+        getSleepRecords(user.uid),
+        getMealRecords(user.uid),
+      ]);
 
       const todayWater = waterRecords
         .filter((record) => record.date === today)
-        .reduce((total, record) => total + Number(record.amountMl || 0), 0);
+        .reduce(
+          (total, record) => total + Number(record.amountMl || 0),
+          0,
+        );
 
       const todayExercise = exerciseRecords
         .filter((record) => record.date === today)
@@ -79,28 +84,27 @@ const [mealCalories, setMealCalories] = useState(0);
           0,
         );
 
-        const todaySleep = sleepRecords
-  .filter((record) => record.date === today)
-  .reduce(
-    (total, record) => total + Number(record.totalMinutes || 0),
-    0,
-  );
+      const todaySleep = sleepRecords
+        .filter((record) => record.date === today)
+        .reduce(
+          (total, record) => total + Number(record.totalMinutes || 0),
+          0,
+        );
 
-  const todayMeals = mealRecords.filter(
-  (record) => record.date === today,
-);
+      const todayMeals = mealRecords.filter(
+        (record) => record.date === today,
+      );
 
-const todayMealCalories = todayMeals.reduce(
-  (total, record) => total + Number(record.calories || 0),
-  0,
-);
+      const todayMealCalories = todayMeals.reduce(
+        (total, record) => total + Number(record.calories || 0),
+        0,
+      );
 
       setWaterTotal(todayWater);
       setExerciseTotal(todayExercise);
       setSleepTotal(todaySleep);
       setMealCount(todayMeals.length);
-setMealCalories(todayMealCalories);
-
+      setMealCalories(todayMealCalories);
     } catch (err) {
       console.error('Dashboard loading error:', err);
       setError('Unable to load your wellness data.');
@@ -109,7 +113,6 @@ setMealCalories(todayMealCalories);
     }
   }, [user?.uid, today]);
 
-  // Refresh dashboard whenever the screen becomes active
   useFocusEffect(
     useCallback(() => {
       loadDashboardData();
@@ -118,23 +121,87 @@ setMealCalories(todayMealCalories);
 
   const waterProgress = Math.min(waterTotal / WATER_GOAL, 1);
   const exerciseProgress = Math.min(exerciseTotal / EXERCISE_GOAL, 1);
+  const sleepProgress = Math.min(sleepTotal / SLEEP_GOAL, 1);
+
+  const userName = user?.email?.split('@')[0] || 'User';
+
+  const renderProgressCard = (
+    icon: string,
+    title: string,
+    value: string,
+    progress: number,
+    description: string,
+  ) => (
+    <View style={styles.progressCard}>
+      <View style={styles.cardTopRow}>
+        <View style={styles.iconContainer}>
+          <Text style={styles.cardIcon}>{icon}</Text>
+        </View>
+
+        <Text style={styles.percentage}>
+          {Math.round(progress * 100)}%
+        </Text>
+      </View>
+
+      <Text style={styles.cardTitle}>{title}</Text>
+      <Text style={styles.cardValue}>{value}</Text>
+
+      <View style={styles.progressBackground}>
+        <View
+          style={[
+            styles.progressFill,
+            { width: `${progress * 100}%` },
+          ]}
+        />
+      </View>
+
+      <Text style={styles.cardDescription}>{description}</Text>
+    </View>
+  );
 
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
     >
+      {/* Welcome Header */}
       <View style={styles.header}>
-        <Text style={styles.greeting}>Hello, Welcome!</Text>
+        <View style={styles.headerTop}>
+          <View>
+            <Text style={styles.greeting}>WELCOME BACK</Text>
+            <Text style={styles.name}>Hello, {userName} 👋</Text>
+            <Text style={styles.date}>{formattedDate}</Text>
+          </View>
 
-        <Text style={styles.name}>
-          {user?.email?.split('@')[0] || 'User'}
-        </Text>
+          <View style={styles.profileCircle}>
+            <Text style={styles.profileInitial}>
+              {userName.charAt(0).toUpperCase()}
+            </Text>
+          </View>
+        </View>
 
-        <Text style={styles.date}>{formattedDate}</Text>
+        <View style={styles.headerMessage}>
+          <Text style={styles.headerMessageTitle}>
+            Take care of yourself!
+          </Text>
+          <Text style={styles.headerMessageText}>
+            Small healthy habits create a better life.
+          </Text>
+        </View>
       </View>
 
-      <Text style={styles.sectionTitle}>Your Wellness Today</Text>
+      {/* Today's Summary */}
+      <View style={styles.sectionHeader}>
+        <View>
+          <Text style={styles.sectionTitle}>Today's Overview</Text>
+          <Text style={styles.sectionSubtitle}>
+            Your wellness activities at a glance
+          </Text>
+        </View>
+
+        <Text style={styles.todayBadge}>TODAY</Text>
+      </View>
 
       {loading ? (
         <ActivityIndicator
@@ -146,113 +213,84 @@ setMealCalories(todayMealCalories);
         <>
           {error ? (
             <Text style={styles.errorText}>{error}</Text>
-          ) : null}
+          ) : (
+            <>
+              <View style={styles.cardsContainer}>
+                {renderProgressCard(
+                  '💧',
+                  'Water Intake',
+                  `${waterTotal.toLocaleString()} / 2,000 ml`,
+                  waterProgress,
+                  'Stay hydrated throughout the day',
+                )}
 
-          {/* Water Intake Card */}
-          <View style={styles.card}>
-            <Text style={styles.cardIcon}>💧</Text>
-            <Text style={styles.cardTitle}>Water Intake</Text>
+                {renderProgressCard(
+                  '🏃',
+                  'Exercise',
+                  `${exerciseTotal} / 60 min`,
+                  exerciseProgress,
+                  'Keep your body active',
+                )}
 
-            <Text style={styles.cardValue}>
-              {waterTotal} / {WATER_GOAL} ml
-            </Text>
+                {renderProgressCard(
+                  '😴',
+                  'Sleep',
+                  `${Math.floor(sleepTotal / 60)}h ${sleepTotal % 60}m / 8h`,
+                  sleepProgress,
+                  'Get enough rest every night',
+                )}
+              </View>
 
-            <View style={styles.progressBackground}>
-              <View
-                style={[
-                  styles.progressFill,
-                  { width: `${waterProgress * 100}%` },
-                ]}
-              />
-            </View>
+              {/* Meals Summary */}
+              <View style={styles.mealCard}>
+                <View style={styles.mealTopRow}>
+                  <View>
+                    <Text style={styles.mealTitle}>Nutrition Summary</Text>
+                    <Text style={styles.mealSubtitle}>
+                      Your meals today
+                    </Text>
+                  </View>
 
-            <Text style={styles.progressText}>
-              {Math.round(waterProgress * 100)}% of daily goal
-            </Text>
+                  <View style={styles.mealIconContainer}>
+                    <Text style={styles.mealIcon}>🍎</Text>
+                  </View>
+                </View>
 
-            <Text style={styles.cardDescription}>
-              Stay hydrated throughout the day
-            </Text>
-          </View>
+                <View style={styles.mealDivider} />
 
-          {/* Exercise Card */}
-          <View style={styles.card}>
-            <Text style={styles.cardIcon}>🏃</Text>
-            <Text style={styles.cardTitle}>Exercise</Text>
+                <View style={styles.mealStats}>
+                  <View>
+                    <Text style={styles.mealStatValue}>{mealCount}</Text>
+                    <Text style={styles.mealStatLabel}>Meals logged</Text>
+                  </View>
 
-            <Text style={styles.cardValue}>
-              {exerciseTotal} / {EXERCISE_GOAL} minutes
-            </Text>
+                  <View style={styles.mealVerticalDivider} />
 
-            <View style={styles.progressBackground}>
-              <View
-                style={[
-                  styles.progressFill,
-                  { width: `${exerciseProgress * 100}%` },
-                ]}
-              />
-            </View>
-
-            <Text style={styles.progressText}>
-              {Math.round(exerciseProgress * 100)}% of daily goal
-            </Text>
-
-            <Text style={styles.cardDescription}>
-              Keep your body active
-            </Text>
-          </View>
+                  <View>
+                    <Text style={styles.calorieValue}>
+                      {mealCalories.toLocaleString()}
+                    </Text>
+                    <Text style={styles.mealStatLabel}>
+                      Calories (kcal)
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </>
+          )}
         </>
       )}
 
-      {/* Sleep Card */}
-<View style={styles.card}>
-  <Text style={styles.cardIcon}>😴</Text>
-
-  <Text style={styles.cardTitle}>Sleep</Text>
-
-  <Text style={styles.cardValue}>
-    {Math.floor(sleepTotal / 60)}h {sleepTotal % 60}m / 8h
-  </Text>
-
-  <View style={styles.progressBackground}>
-    <View
-      style={[
-        styles.progressFill,
-        {
-          width: `${Math.min((sleepTotal / 480) * 100, 100)}%`,
-        },
-      ]}
-    />
-  </View>
-
-  <Text style={styles.progressText}>
-    {Math.round(Math.min((sleepTotal / 480) * 100, 100))}% of daily goal
-  </Text>
-
-  <Text style={styles.cardDescription}>
-    Get enough rest every night
-  </Text>
-</View>
-
-      {/* Meals Card - Coming Later */}
-      {/* Meals Card */}
-<View style={styles.card}>
-  <Text style={styles.cardIcon}>🍎</Text>
-
-  <Text style={styles.cardTitle}>Meals</Text>
-
-  <Text style={styles.cardValue}>
-    {mealCount} Meals Today
-  </Text>
-
-  <Text style={styles.mealCalories}>
-    {mealCalories} kcal
-  </Text>
-
-  <Text style={styles.cardDescription}>
-    Total calories from today's meals
-  </Text>
-</View>
+      {/* Footer */}
+      <View style={styles.footer}>
+        <Text style={styles.footerIcon}>🌿</Text>
+        <Text style={styles.footerText}>
+          Your health is your greatest wealth.
+        </Text>
+        <Text style={styles.footerSubText}>
+          Keep moving towards a healthier you!
+        </Text>
+      </View>
     </ScrollView>
   );
 }
@@ -260,82 +298,172 @@ setMealCalories(todayMealCalories);
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F2FAF7',
+    backgroundColor: '#F4F8F6',
   },
 
   content: {
-    paddingBottom: 25,
+    paddingBottom: 30,
   },
 
   header: {
     backgroundColor: '#168C70',
-    padding: 25,
+    paddingHorizontal: 22,
     paddingTop: 55,
-    paddingBottom: 35,
-    borderBottomLeftRadius: 25,
-    borderBottomRightRadius: 25,
+    paddingBottom: 25,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
+
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 
   greeting: {
-    color: '#D9F5EA',
-    fontSize: 16,
+    color: '#C8F0DF',
+    fontSize: 11,
+    fontWeight: 'bold',
+    letterSpacing: 2,
   },
 
   name: {
     color: '#FFFFFF',
-    fontSize: 26,
+    fontSize: 25,
     fontWeight: 'bold',
-    marginTop: 5,
+    marginTop: 7,
   },
 
   date: {
     color: '#D9F5EA',
-    marginTop: 10,
+    fontSize: 13,
+    marginTop: 7,
+  },
+
+  profileCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#D9F5EA',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  profileInitial: {
+    color: '#168C70',
+    fontSize: 23,
+    fontWeight: 'bold',
+  },
+
+  headerMessage: {
+    backgroundColor: 'rgba(255,255,255,0.13)',
+    borderRadius: 16,
+    padding: 15,
+    marginTop: 25,
+  },
+
+  headerMessageTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
+  headerMessageText: {
+    color: '#D9F5EA',
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginHorizontal: 20,
+    marginTop: 25,
+    marginBottom: 17,
   },
 
   sectionTitle: {
-    fontSize: 21,
+    fontSize: 20,
     fontWeight: 'bold',
     color: '#203D35',
-    margin: 20,
   },
 
-  card: {
+  sectionSubtitle: {
+    fontSize: 12,
+    color: '#82928B',
+    marginTop: 5,
+  },
+
+  todayBadge: {
+    backgroundColor: '#DDF3E8',
+    color: '#168C70',
+    fontSize: 10,
+    fontWeight: 'bold',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+
+  cardsContainer: {
+    paddingHorizontal: 20,
+  },
+
+  progressCard: {
     backgroundColor: '#FFFFFF',
-    marginHorizontal: 20,
-    marginBottom: 15,
-    padding: 20,
     borderRadius: 18,
+    padding: 18,
+    marginBottom: 14,
+    elevation: 2,
+    shadowColor: '#173D32',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 7,
+  },
+
+  cardTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  iconContainer: {
+    width: 45,
+    height: 45,
+    borderRadius: 14,
+    backgroundColor: '#EAF6F0',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   cardIcon: {
-    fontSize: 30,
-    marginBottom: 10,
+    fontSize: 23,
+  },
+
+  percentage: {
+    color: '#168C70',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 
   cardTitle: {
-    fontSize: 17,
-    fontWeight: 'bold',
     color: '#203D35',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginTop: 14,
   },
 
   cardValue: {
+    color: '#168C70',
     fontSize: 21,
     fontWeight: 'bold',
-    color: '#168C70',
-    marginTop: 8,
+    marginTop: 7,
   },
 
-  mealCalories: {
-  fontSize: 18,
-  fontWeight: 'bold',
-  color: '#E69A35',
-  marginTop: 8,
-},
-
   progressBackground: {
-    height: 9,
-    backgroundColor: '#E4F1EC',
+    height: 8,
+    backgroundColor: '#E6F0EB',
     borderRadius: 10,
     marginTop: 15,
     overflow: 'hidden',
@@ -343,31 +471,126 @@ const styles = StyleSheet.create({
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#168C70',
+    backgroundColor: '#239B69',
     borderRadius: 10,
-  },
-
-  progressText: {
-    color: '#168C70',
-    fontSize: 12,
-    fontWeight: 'bold',
-    marginTop: 7,
   },
 
   cardDescription: {
     color: '#82928B',
-    fontSize: 13,
-    marginTop: 8,
+    fontSize: 12,
+    marginTop: 9,
+  },
+
+  mealCard: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 20,
+    marginTop: 3,
+    padding: 20,
+    borderRadius: 18,
+    elevation: 2,
+    shadowColor: '#173D32',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 7,
+  },
+
+  mealTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  mealTitle: {
+    color: '#203D35',
+    fontSize: 17,
+    fontWeight: 'bold',
+  },
+
+  mealSubtitle: {
+    color: '#82928B',
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  mealIconContainer: {
+    width: 45,
+    height: 45,
+    borderRadius: 14,
+    backgroundColor: '#FFF3E2',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  mealIcon: {
+    fontSize: 23,
+  },
+
+  mealDivider: {
+    height: 1,
+    backgroundColor: '#EDF1EE',
+    marginVertical: 18,
+  },
+
+  mealStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+  },
+
+  mealStatValue: {
+    color: '#168C70',
+    fontSize: 25,
+    fontWeight: 'bold',
+  },
+
+  calorieValue: {
+    color: '#E69A35',
+    fontSize: 25,
+    fontWeight: 'bold',
+  },
+
+  mealStatLabel: {
+    color: '#82928B',
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  mealVerticalDivider: {
+    width: 1,
+    height: 45,
+    backgroundColor: '#EDF1EE',
   },
 
   loader: {
-    marginVertical: 30,
+    marginVertical: 40,
   },
 
   errorText: {
     color: '#D32F2F',
     textAlign: 'center',
-    marginHorizontal: 20,
-    marginBottom: 15,
+    margin: 20,
+  },
+
+  footer: {
+    alignItems: 'center',
+    marginTop: 28,
+    paddingHorizontal: 20,
+  },
+
+  footerIcon: {
+    fontSize: 25,
+  },
+
+  footerText: {
+    color: '#47685A',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 8,
+  },
+
+  footerSubText: {
+    color: '#91A198',
+    fontSize: 11,
+    marginTop: 5,
   },
 });

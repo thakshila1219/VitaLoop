@@ -36,7 +36,6 @@ const EXERCISE_TYPES = [
   'Other',
 ];
 
-// Get today's local date
 const getTodayDate = () => {
   const now = new Date();
 
@@ -74,16 +73,13 @@ export default function ExerciseScreen() {
       setLoading(true);
 
       const data = await getExerciseRecords(user.uid);
-
       setRecords(data);
-
-      console.log('Exercise Records Loaded:', data);
     } catch (error: any) {
       console.error('Exercise Load Error:', error);
 
       Alert.alert(
         'Load Error',
-        error.message || 'Unable to load exercise records.'
+        error.message || 'Unable to load exercise records.',
       );
     } finally {
       setLoading(false);
@@ -94,18 +90,17 @@ export default function ExerciseScreen() {
     loadRecords();
   }, [user?.uid]);
 
-  // Filter today's records
+  // Today's records
   const todayRecords = records.filter(
-    (record) => record.date === today
+    (record) => record.date === today,
   );
 
-  // Calculate total exercise duration
+  // Calculate total duration
   const totalDuration = todayRecords.reduce(
     (total, record) => total + Number(record.durationMinutes || 0),
-    0
+    0,
   );
 
-  // Calculate daily progress
   const progress = Math.min(totalDuration / DAILY_GOAL, 1);
 
   // Add or update exercise record
@@ -124,7 +119,7 @@ export default function ExerciseScreen() {
     ) {
       Alert.alert(
         'Invalid Duration',
-        'Please enter a valid exercise duration.'
+        'Please enter a valid exercise duration.',
       );
       return;
     }
@@ -132,7 +127,7 @@ export default function ExerciseScreen() {
     if (!activityName.trim()) {
       Alert.alert(
         'Invalid Activity',
-        'Please select an exercise type.'
+        'Please select an exercise type.',
       );
       return;
     }
@@ -144,23 +139,23 @@ export default function ExerciseScreen() {
         await updateExerciseRecord(
           editingId,
           activityName,
-          durationValue
+          durationValue,
         );
 
         Alert.alert(
           'Success',
-          'Exercise record updated successfully.'
+          'Exercise record updated successfully.',
         );
       } else {
         await addExerciseRecord(
           user.uid,
           activityName,
-          durationValue
+          durationValue,
         );
 
         Alert.alert(
           'Success',
-          'Exercise record added successfully.'
+          'Exercise record added successfully.',
         );
       }
 
@@ -174,14 +169,14 @@ export default function ExerciseScreen() {
 
       Alert.alert(
         'Save Error',
-        error.message || 'Unable to save exercise record.'
+        error.message || 'Unable to save exercise record.',
       );
     } finally {
       setSaving(false);
     }
   };
 
-  // Select a record for editing
+  // Select record for editing
   const handleEdit = (record: ExerciseRecord) => {
     setActivityName(record.activityName);
     setDuration(String(record.durationMinutes));
@@ -201,34 +196,43 @@ export default function ExerciseScreen() {
         {
           text: 'Delete',
           style: 'destructive',
-
           onPress: async () => {
             try {
               await deleteExerciseRecord(recordId);
-
               await loadRecords();
 
               Alert.alert(
                 'Success',
-                'Exercise record deleted successfully.'
+                'Exercise record deleted successfully.',
               );
             } catch (error: any) {
               console.error('Exercise Delete Error:', error);
 
               Alert.alert(
                 'Delete Error',
-                error.message || 'Unable to delete exercise record.'
+                error.message || 'Unable to delete exercise record.',
               );
             }
           },
         },
-      ]
+      ],
     );
   };
 
-  // Render each exercise record
+  // Cancel editing
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setDuration('');
+    setActivityName('Walking');
+  };
+
+  // Render exercise record
   const renderRecord = ({ item }: { item: ExerciseRecord }) => (
     <View style={styles.recordCard}>
+      <View style={styles.recordIcon}>
+        <Text style={styles.recordIconText}>🏃</Text>
+      </View>
+
       <View style={styles.recordInfo}>
         <Text style={styles.recordName}>
           {item.activityName}
@@ -263,29 +267,59 @@ export default function ExerciseScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Exercise Tracker</Text>
-
-      <Text style={styles.subtitle}>
-        Stay active and build a healthy lifestyle.
-      </Text>
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Daily Exercise Progress */}
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.headerSmall}>
+              HEALTHY LIFESTYLE
+            </Text>
+
+            <Text style={styles.headerTitle}>
+              Exercise Tracker
+            </Text>
+
+            <Text style={styles.headerSubtitle}>
+              Stay active and keep moving!
+            </Text>
+          </View>
+
+          <View style={styles.headerIcon}>
+            <Text style={styles.headerEmoji}>🏃</Text>
+          </View>
+        </View>
+
+        {/* Daily Progress */}
         <View style={styles.progressCard}>
-          <Text style={styles.cardTitle}>
-            Today's Exercise
-          </Text>
+          <View style={styles.progressTop}>
+            <View>
+              <Text style={styles.cardLabel}>
+                TODAY'S ACTIVITY
+              </Text>
 
-          <Text style={styles.totalDuration}>
-            {totalDuration} min
-          </Text>
+              <Text style={styles.totalDuration}>
+                {totalDuration}
+                <Text style={styles.minutesText}> min</Text>
+              </Text>
 
-          <Text style={styles.goalText}>
-            Daily Goal: {DAILY_GOAL} minutes
-          </Text>
+              <Text style={styles.goalText}>
+                Daily Goal: {DAILY_GOAL} minutes
+              </Text>
+            </View>
+
+            <View style={styles.progressCircle}>
+              <Text style={styles.progressPercentage}>
+                {Math.round(progress * 100)}%
+              </Text>
+
+              <Text style={styles.progressCaption}>
+                Completed
+              </Text>
+            </View>
+          </View>
 
           <View style={styles.progressBackground}>
             <View
@@ -296,19 +330,31 @@ export default function ExerciseScreen() {
             />
           </View>
 
-          <Text style={styles.progressText}>
-            {Math.round(progress * 100)}% Completed
+          <Text style={styles.progressMessage}>
+            {totalDuration >= DAILY_GOAL
+              ? 'Great job! You reached your daily goal!'
+              : `${DAILY_GOAL - totalDuration} minutes more to reach your goal`}
           </Text>
         </View>
 
         {/* Add Exercise Form */}
         <View style={styles.inputCard}>
-          <Text style={styles.cardTitle}>
-            {editingId ? 'Edit Exercise' : 'Add Exercise'}
-          </Text>
+          <View style={styles.formHeading}>
+            <View>
+              <Text style={styles.cardTitle}>
+                {editingId ? 'Edit Exercise' : 'Add Exercise'}
+              </Text>
+
+              <Text style={styles.formSubtitle}>
+                Record your physical activity
+              </Text>
+            </View>
+
+            <Text style={styles.formEmoji}>💪</Text>
+          </View>
 
           <Text style={styles.inputLabel}>
-            Exercise Type
+            Choose Exercise Type
           </Text>
 
           <View style={styles.typeContainer}>
@@ -339,8 +385,8 @@ export default function ExerciseScreen() {
 
           <TextInput
             style={styles.input}
-            placeholder="Enter exercise duration"
-            placeholderTextColor="#999"
+            placeholder="e.g. 30"
+            placeholderTextColor="#9BAAA3"
             keyboardType="numeric"
             value={duration}
             onChangeText={setDuration}
@@ -354,23 +400,17 @@ export default function ExerciseScreen() {
             onPress={handleSave}
             disabled={saving}
           >
-            <Text style={styles.addButtonText}>
-              {saving
-                ? 'Saving...'
-                : editingId
-                  ? 'Update Exercise'
-                  : 'Add Exercise'}
-            </Text>
+            {saving ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.addButtonText}>
+                {editingId ? 'Update Exercise' : '+ Add Exercise'}
+              </Text>
+            )}
           </TouchableOpacity>
 
           {editingId && (
-            <TouchableOpacity
-              onPress={() => {
-                setEditingId(null);
-                setDuration('');
-                setActivityName('Walking');
-              }}
-            >
+            <TouchableOpacity onPress={handleCancelEdit}>
               <Text style={styles.cancelText}>
                 Cancel Editing
               </Text>
@@ -378,15 +418,30 @@ export default function ExerciseScreen() {
           )}
         </View>
 
-        {/* Exercise Records */}
-        <Text style={styles.sectionTitle}>
-          Today's Records
-        </Text>
+        {/* Today's Records */}
+        <View style={styles.recordsHeading}>
+          <View>
+            <Text style={styles.sectionTitle}>
+              Today's Records
+            </Text>
+
+            <Text style={styles.sectionSubtitle}>
+              Your daily activities
+            </Text>
+          </View>
+
+          <View style={styles.countBadge}>
+            <Text style={styles.countText}>
+              {todayRecords.length}
+            </Text>
+          </View>
+        </View>
 
         {loading ? (
           <ActivityIndicator
             size="large"
             color="#168C70"
+            style={styles.loader}
           />
         ) : (
           <FlatList
@@ -395,71 +450,152 @@ export default function ExerciseScreen() {
             renderItem={renderRecord}
             scrollEnabled={false}
             ListEmptyComponent={
-              <Text style={styles.emptyText}>
-                No exercise records added today.
-              </Text>
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyEmoji}>🏃‍♀️</Text>
+
+                <Text style={styles.emptyTitle}>
+                  No Activities Yet
+                </Text>
+
+                <Text style={styles.emptyText}>
+                  Add your first exercise record and start
+                  building a healthy routine!
+                </Text>
+              </View>
             }
             contentContainerStyle={styles.listContent}
           />
         )}
+
+        <Text style={styles.footerText}>
+          Small steps every day lead to big results.
+        </Text>
       </ScrollView>
     </View>
   );
 }
 
-// Styles
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5FAF8',
-    padding: 20,
-    paddingTop: 55,
+    backgroundColor: '#F4F9F6',
   },
 
-  title: {
+  header: {
+    backgroundColor: '#168C70',
+    paddingHorizontal: 22,
+    paddingTop: 58,
+    paddingBottom: 30,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  headerSmall: {
+    color: '#D4F2E7',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+  },
+
+  headerTitle: {
+    color: '#FFFFFF',
     fontSize: 27,
     fontWeight: 'bold',
-    color: '#168C70',
+    marginTop: 8,
   },
 
-  subtitle: {
-    fontSize: 14,
-    color: '#777',
-    marginTop: 5,
-    marginBottom: 20,
+  headerSubtitle: {
+    color: '#E1F5ED',
+    fontSize: 13,
+    marginTop: 6,
+  },
+
+  headerIcon: {
+    width: 62,
+    height: 62,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  headerEmoji: {
+    fontSize: 34,
   },
 
   progressCard: {
     backgroundColor: '#FFFFFF',
-    padding: 22,
-    borderRadius: 18,
-    marginBottom: 20,
+    marginHorizontal: 18,
+    marginTop: 20,
+    padding: 20,
+    borderRadius: 20,
     elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
   },
 
-  cardTitle: {
-    fontSize: 17,
+  progressTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  cardLabel: {
+    color: '#82938A',
+    fontSize: 11,
     fontWeight: 'bold',
-    color: '#263B35',
-    marginBottom: 15,
+    letterSpacing: 1,
   },
 
   totalDuration: {
-    fontSize: 35,
+    fontSize: 38,
     fontWeight: 'bold',
+    color: '#168C70',
+    marginTop: 8,
+  },
+
+  minutesText: {
+    fontSize: 17,
     color: '#168C70',
   },
 
   goalText: {
-    color: '#777',
-    marginTop: 5,
+    color: '#84928B',
+    fontSize: 13,
+    marginTop: 4,
+  },
+
+  progressCircle: {
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    backgroundColor: '#E5F5EE',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  progressPercentage: {
+    color: '#168C70',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+
+  progressCaption: {
+    color: '#71847A',
+    fontSize: 9,
+    marginTop: 2,
   },
 
   progressBackground: {
-    height: 12,
-    backgroundColor: '#E1F0EA',
+    height: 11,
+    backgroundColor: '#E6F0EA',
     borderRadius: 10,
-    marginTop: 18,
+    marginTop: 20,
     overflow: 'hidden',
   },
 
@@ -469,42 +605,71 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
 
-  progressText: {
+  progressMessage: {
     color: '#168C70',
-    fontWeight: 'bold',
-    marginTop: 10,
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 11,
   },
 
   inputCard: {
     backgroundColor: '#FFFFFF',
+    marginHorizontal: 18,
+    marginTop: 20,
     padding: 20,
-    borderRadius: 18,
-    marginBottom: 20,
+    borderRadius: 20,
     elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+  },
+
+  formHeading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+
+  cardTitle: {
+    color: '#263B35',
+    fontSize: 19,
+    fontWeight: 'bold',
+  },
+
+  formSubtitle: {
+    color: '#8A9991',
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  formEmoji: {
+    fontSize: 30,
   },
 
   inputLabel: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#263B35',
-    marginBottom: 10,
+    color: '#34483F',
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 11,
     marginTop: 5,
   },
 
   typeContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 15,
+    gap: 9,
+    marginBottom: 18,
   },
 
   typeButton: {
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 20,
-    backgroundColor: '#E5F1EC',
+    backgroundColor: '#F0F6F2',
     borderWidth: 1,
-    borderColor: '#D6E8E0',
+    borderColor: '#DFEBE3',
   },
 
   selectedType: {
@@ -513,8 +678,8 @@ const styles = StyleSheet.create({
   },
 
   typeText: {
-    color: '#168C70',
-    fontSize: 13,
+    color: '#557166',
+    fontSize: 12,
     fontWeight: '600',
   },
 
@@ -523,21 +688,21 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: '#F5FAF8',
+    backgroundColor: '#F5F9F6',
     borderWidth: 1,
-    borderColor: '#D6E8E0',
-    borderRadius: 10,
-    padding: 14,
-    fontSize: 16,
+    borderColor: '#DFEAE2',
+    borderRadius: 12,
+    padding: 15,
+    fontSize: 15,
     color: '#263B35',
   },
 
   addButton: {
     backgroundColor: '#168C70',
-    padding: 15,
-    borderRadius: 10,
+    padding: 16,
+    borderRadius: 13,
     alignItems: 'center',
-    marginTop: 15,
+    marginTop: 18,
   },
 
   disabledButton: {
@@ -547,30 +712,79 @@ const styles = StyleSheet.create({
   addButtonText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 15,
   },
 
   cancelText: {
     color: '#D9534F',
     textAlign: 'center',
-    marginTop: 12,
+    marginTop: 14,
+    fontWeight: '600',
+  },
+
+  recordsHeading: {
+    marginHorizontal: 20,
+    marginTop: 25,
+    marginBottom: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 
   sectionTitle: {
     fontSize: 19,
     fontWeight: 'bold',
     color: '#263B35',
-    marginBottom: 12,
+  },
+
+  sectionSubtitle: {
+    color: '#89978F',
+    fontSize: 12,
+    marginTop: 4,
+  },
+
+  countBadge: {
+    minWidth: 35,
+    height: 35,
+    borderRadius: 18,
+    backgroundColor: '#DDF2E8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+
+  countText: {
+    color: '#168C70',
+    fontWeight: 'bold',
   },
 
   recordCard: {
     backgroundColor: '#FFFFFF',
+    marginHorizontal: 18,
+    marginBottom: 12,
     padding: 15,
-    borderRadius: 12,
-    marginBottom: 10,
+    borderRadius: 16,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+  },
+
+  recordIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 15,
+    backgroundColor: '#E5F5EE',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+
+  recordIconText: {
+    fontSize: 25,
   },
 
   recordInfo: {
@@ -578,54 +792,89 @@ const styles = StyleSheet.create({
   },
 
   recordName: {
-    fontSize: 18,
+    fontSize: 15,
     fontWeight: 'bold',
-    color: '#168C70',
+    color: '#263B35',
   },
 
   recordDuration: {
-    fontSize: 14,
-    color: '#263B35',
+    fontSize: 13,
+    color: '#168C70',
+    fontWeight: '600',
     marginTop: 4,
   },
 
   recordDate: {
-    fontSize: 12,
-    color: '#888',
+    fontSize: 11,
+    color: '#96A29B',
     marginTop: 4,
   },
 
   actions: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
   },
 
   editButton: {
     backgroundColor: '#168C70',
-    padding: 9,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
     borderRadius: 8,
   },
 
   deleteButton: {
     backgroundColor: '#D9534F',
-    padding: 9,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
     borderRadius: 8,
   },
 
   actionText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
-    fontSize: 12,
+    fontSize: 11,
+  },
+
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 18,
+    padding: 25,
+    borderRadius: 16,
+    alignItems: 'center',
+  },
+
+  emptyEmoji: {
+    fontSize: 38,
+    marginBottom: 10,
+  },
+
+  emptyTitle: {
+    color: '#34483F',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 
   emptyText: {
-    color: '#888',
+    color: '#89978F',
     textAlign: 'center',
-    marginTop: 15,
-    marginBottom: 20,
+    fontSize: 12,
+    lineHeight: 19,
+    marginTop: 7,
+  },
+
+  loader: {
+    marginTop: 25,
   },
 
   listContent: {
-    paddingBottom: 30,
+    paddingBottom: 10,
+  },
+
+  footerText: {
+    textAlign: 'center',
+    color: '#96A29B',
+    fontSize: 11,
+    marginTop: 15,
+    marginBottom: 25,
   },
 });

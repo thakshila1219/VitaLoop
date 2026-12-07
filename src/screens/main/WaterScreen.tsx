@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 
 import { useAuth } from '../../context/AuthContext';
@@ -24,7 +25,6 @@ import {
 
 const DAILY_GOAL = 2000;
 
-// Get today's date using the phone's local timezone
 const getTodayDate = () => {
   const now = new Date();
 
@@ -48,7 +48,7 @@ export default function WaterScreen() {
 
   const today = getTodayDate();
 
-  // READ - Load water records from Firestore
+  // Load water records from Firestore
   const loadRecords = async () => {
     if (!user) {
       setRecords([]);
@@ -69,7 +69,7 @@ export default function WaterScreen() {
 
       Alert.alert(
         'Load Error',
-        error.message || 'Unable to load water records.'
+        error.message || 'Unable to load water records.',
       );
     } finally {
       setLoading(false);
@@ -82,19 +82,20 @@ export default function WaterScreen() {
 
   // Filter today's records
   const todayRecords = records.filter(
-    (record) => record.date === today
+    (record) => record.date === today,
   );
 
   // Calculate total water intake
   const totalWater = todayRecords.reduce(
     (total, record) => total + Number(record.amountMl || 0),
-    0
+    0,
   );
 
   // Calculate daily goal progress
   const progress = Math.min(totalWater / DAILY_GOAL, 1);
+  const remainingWater = Math.max(DAILY_GOAL - totalWater, 0);
 
-  // CREATE / UPDATE - Save water record
+  // Add or update water record
   const handleSave = async () => {
     if (!user) {
       Alert.alert('Login Required', 'Please log in again.');
@@ -110,7 +111,7 @@ export default function WaterScreen() {
     ) {
       Alert.alert(
         'Invalid Amount',
-        'Please enter a valid water amount.'
+        'Please enter a valid water amount.',
       );
       return;
     }
@@ -137,20 +138,20 @@ export default function WaterScreen() {
 
       Alert.alert(
         'Save Error',
-        error.message || 'Unable to save water record.'
+        error.message || 'Unable to save water record.',
       );
     } finally {
       setSaving(false);
     }
   };
 
-  // Select a record for editing
+  // Select record for editing
   const handleEdit = (record: WaterRecord) => {
     setAmount(String(record.amountMl));
     setEditingId(record.id);
   };
 
-  // DELETE - Remove water record
+  // Delete water record
   const handleDelete = (recordId: string) => {
     Alert.alert(
       'Delete Record',
@@ -172,33 +173,45 @@ export default function WaterScreen() {
 
               Alert.alert(
                 'Success',
-                'Water record deleted successfully.'
+                'Water record deleted successfully.',
               );
             } catch (error: any) {
               console.error('Water Delete Error:', error);
 
               Alert.alert(
                 'Delete Error',
-                error.message || 'Unable to delete record.'
+                error.message || 'Unable to delete record.',
               );
             }
           },
         },
-      ]
+      ],
     );
+  };
+
+  // Cancel editing
+  const cancelEditing = () => {
+    setEditingId(null);
+    setAmount('');
   };
 
   // Render each water record
   const renderRecord = ({ item }: { item: WaterRecord }) => (
     <View style={styles.recordCard}>
-      <View>
-        <Text style={styles.recordAmount}>
-          {item.amountMl} ml
-        </Text>
+      <View style={styles.recordLeft}>
+        <View style={styles.recordIcon}>
+          <Text style={styles.recordEmoji}>💧</Text>
+        </View>
 
-        <Text style={styles.recordDate}>
-          {item.date}
-        </Text>
+        <View>
+          <Text style={styles.recordAmount}>
+            {item.amountMl} ml
+          </Text>
+
+          <Text style={styles.recordDate}>
+            {item.date}
+          </Text>
+        </View>
       </View>
 
       <View style={styles.actions}>
@@ -221,203 +234,341 @@ export default function WaterScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Water Tracker</Text>
+      <FlatList
+        data={loading ? [] : todayRecords}
+        keyExtractor={(item) => item.id}
+        renderItem={renderRecord}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <>
+            {/* Header */}
+            <View style={styles.header}>
+              <Text style={styles.headerLabel}>VITALOOP WELLNESS</Text>
 
-      <Text style={styles.subtitle}>
-        Stay hydrated and take care of your health.
-      </Text>
+              <Text style={styles.title}>Water Tracker 💧</Text>
 
-      {/* Daily Water Progress */}
-      <View style={styles.progressCard}>
-        <Text style={styles.cardTitle}>
-          Today's Water Intake
-        </Text>
+              <Text style={styles.subtitle}>
+                Stay hydrated and take care of your health.
+              </Text>
+            </View>
 
-        <Text style={styles.totalAmount}>
-          {totalWater} ml
-        </Text>
+            {/* Daily Water Progress */}
+            <View style={styles.progressCard}>
+              <View style={styles.progressHeader}>
+                <View>
+                  <Text style={styles.cardLabel}>
+                    DAILY HYDRATION
+                  </Text>
 
-        <Text style={styles.goalText}>
-          Daily Goal: {DAILY_GOAL} ml
-        </Text>
+                  <Text style={styles.cardTitle}>
+                    Today's Water Intake
+                  </Text>
+                </View>
 
-        <View style={styles.progressBackground}>
-          <View
-            style={[
-              styles.progressFill,
-              { width: `${progress * 100}%` },
-            ]}
-          />
-        </View>
+                <View style={styles.waterIcon}>
+                  <Text style={styles.waterEmoji}>💧</Text>
+                </View>
+              </View>
 
-        <Text style={styles.progressText}>
-          {Math.round(progress * 100)}% Completed
-        </Text>
-      </View>
+              <View style={styles.amountRow}>
+                <Text style={styles.totalAmount}>
+                  {totalWater.toLocaleString()}
+                </Text>
 
-      {/* Add Water Form */}
-      <View style={styles.inputCard}>
-        <Text style={styles.cardTitle}>
-          {editingId ? 'Edit Water Intake' : 'Add Water Intake'}
-        </Text>
+                <Text style={styles.mlText}>ml</Text>
+              </View>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Enter amount in ml"
-          placeholderTextColor="#999"
-          keyboardType="numeric"
-          value={amount}
-          onChangeText={setAmount}
-        />
+              <Text style={styles.goalText}>
+                Daily Goal: {DAILY_GOAL.toLocaleString()} ml
+              </Text>
 
-        <TouchableOpacity
-          style={[
-            styles.addButton,
-            saving && styles.disabledButton,
-          ]}
-          onPress={handleSave}
-          disabled={saving}
-        >
-          <Text style={styles.addButtonText}>
-            {saving
-              ? 'Saving...'
-              : editingId
-                ? 'Update Record'
-                : 'Add Water'}
-          </Text>
-        </TouchableOpacity>
+              <View style={styles.progressBackground}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    { width: `${progress * 100}%` },
+                  ]}
+                />
+              </View>
 
-        {editingId && (
-          <TouchableOpacity
-            onPress={() => {
-              setEditingId(null);
-              setAmount('');
-            }}
-          >
-            <Text style={styles.cancelText}>
-              Cancel Editing
-            </Text>
-          </TouchableOpacity>
-        )}
-      </View>
+              <View style={styles.progressFooter}>
+                <Text style={styles.progressText}>
+                  {Math.round(progress * 100)}% Completed
+                </Text>
 
-      {/* Today's Water Records */}
-      <Text style={styles.sectionTitle}>
-        Today's Records
-      </Text>
+                <Text style={styles.remainingText}>
+                  {remainingWater > 0
+                    ? `${remainingWater.toLocaleString()} ml left`
+                    : 'Goal achieved! 🎉'}
+                </Text>
+              </View>
+            </View>
 
-      {loading ? (
-        <ActivityIndicator
-          size="large"
-          color="#168C70"
-        />
-      ) : (
-        <FlatList
-          data={todayRecords}
-          keyExtractor={(item) => item.id}
-          renderItem={renderRecord}
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>
-              No water records added today.
-            </Text>
-          }
-          contentContainerStyle={styles.listContent}
-        />
-      )}
+            {/* Add Water Form */}
+            <View style={styles.inputCard}>
+              <Text style={styles.cardTitle}>
+                {editingId ? 'Edit Water Intake' : 'Add Water Intake'}
+              </Text>
+
+              <Text style={styles.inputLabel}>
+                Water Amount (ml)
+              </Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Enter amount in ml"
+                placeholderTextColor="#9AA9A2"
+                keyboardType="decimal-pad"
+                value={amount}
+                onChangeText={setAmount}
+              />
+
+              <TouchableOpacity
+                style={[
+                  styles.addButton,
+                  saving && styles.disabledButton,
+                ]}
+                onPress={handleSave}
+                disabled={saving}
+              >
+                <Text style={styles.addButtonText}>
+                  {saving
+                    ? 'Saving...'
+                    : editingId
+                      ? 'Update Record'
+                      : '+ Add Water'}
+                </Text>
+              </TouchableOpacity>
+
+              {editingId && (
+                <TouchableOpacity
+                  onPress={cancelEditing}
+                  style={styles.cancelButton}
+                >
+                  <Text style={styles.cancelText}>
+                    Cancel Editing
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* Records Section */}
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>
+                  Today's Records
+                </Text>
+
+                <Text style={styles.sectionSubtitle}>
+                  Your daily hydration history
+                </Text>
+              </View>
+
+              <View style={styles.countBadge}>
+                <Text style={styles.countText}>
+                  {todayRecords.length}
+                </Text>
+              </View>
+            </View>
+
+            {loading && (
+              <ActivityIndicator
+                size="large"
+                color="#168C70"
+                style={styles.loader}
+              />
+            )}
+          </>
+        }
+
+       ListEmptyComponent={loading ? undefined : (
+  <Text style={styles.emptyText}>
+    No water records yet.
+  </Text>
+)}
+      />
     </View>
   );
 }
 
-// Styles
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5FAF8',
-    padding: 20,
+    backgroundColor: '#F4F8F6',
+  },
+
+  listContent: {
+    paddingBottom: 35,
+  },
+
+  header: {
+    backgroundColor: '#168C70',
+    paddingHorizontal: 22,
     paddingTop: 55,
+    paddingBottom: 30,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
+
+  headerLabel: {
+    color: '#C8F0DF',
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 2,
   },
 
   title: {
+    color: '#FFFFFF',
     fontSize: 27,
     fontWeight: 'bold',
-    color: '#168C70',
+    marginTop: 10,
   },
 
   subtitle: {
-    fontSize: 14,
-    color: '#777',
-    marginTop: 5,
-    marginBottom: 20,
+    color: '#D9F5EA',
+    fontSize: 13,
+    marginTop: 7,
   },
 
   progressCard: {
     backgroundColor: '#FFFFFF',
-    padding: 22,
-    borderRadius: 18,
-    marginBottom: 20,
+    marginHorizontal: 20,
+    marginTop: 22,
+    padding: 20,
+    borderRadius: 20,
     elevation: 3,
+    shadowColor: '#173D32',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 7,
+  },
+
+  progressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  cardLabel: {
+    fontSize: 10,
+    color: '#168C70',
+    fontWeight: 'bold',
+    letterSpacing: 1.5,
   },
 
   cardTitle: {
     fontSize: 17,
     fontWeight: 'bold',
     color: '#263B35',
+    marginTop: 7,
     marginBottom: 12,
   },
 
+  waterIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 15,
+    backgroundColor: '#E5F5F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  waterEmoji: {
+    fontSize: 25,
+  },
+
+  amountRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginTop: 15,
+  },
+
   totalAmount: {
-    fontSize: 35,
+    fontSize: 39,
     fontWeight: 'bold',
     color: '#168C70',
   },
 
+  mlText: {
+    fontSize: 16,
+    color: '#82928B',
+    marginLeft: 7,
+  },
+
   goalText: {
-    color: '#777',
-    marginTop: 5,
+    color: '#82928B',
+    fontSize: 13,
+    marginTop: 3,
   },
 
   progressBackground: {
-    height: 12,
-    backgroundColor: '#E1F0EA',
+    height: 11,
+    backgroundColor: '#E5F1EB',
     borderRadius: 10,
-    marginTop: 18,
+    marginTop: 20,
     overflow: 'hidden',
   },
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#168C70',
+    backgroundColor: '#239B69',
     borderRadius: 10,
+  },
+
+  progressFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
   },
 
   progressText: {
     color: '#168C70',
     fontWeight: 'bold',
-    marginTop: 10,
+    fontSize: 12,
+  },
+
+  remainingText: {
+    color: '#82928B',
+    fontSize: 11,
+    fontWeight: '600',
   },
 
   inputCard: {
     backgroundColor: '#FFFFFF',
+    marginHorizontal: 20,
+    marginTop: 18,
     padding: 20,
-    borderRadius: 18,
-    marginBottom: 20,
-    elevation: 3,
+    borderRadius: 20,
+    elevation: 2,
+    shadowColor: '#173D32',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+  },
+
+  inputLabel: {
+    fontSize: 13,
+    color: '#52665D',
+    fontWeight: '600',
+    marginBottom: 9,
   },
 
   input: {
     backgroundColor: '#F5FAF8',
     borderWidth: 1,
-    borderColor: '#D6E8E0',
-    borderRadius: 10,
-    padding: 14,
+    borderColor: '#DCEAE3',
+    borderRadius: 12,
+    padding: 15,
     fontSize: 16,
     color: '#263B35',
   },
 
   addButton: {
     backgroundColor: '#168C70',
-    padding: 15,
-    borderRadius: 10,
+    padding: 16,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 15,
   },
@@ -429,74 +580,155 @@ const styles = StyleSheet.create({
   addButtonText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 15,
+  },
+
+  cancelButton: {
+    padding: 12,
+    alignItems: 'center',
+    marginTop: 5,
   },
 
   cancelText: {
     color: '#D9534F',
-    textAlign: 'center',
-    marginTop: 12,
+    fontWeight: '600',
+  },
+
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginHorizontal: 20,
+    marginTop: 25,
+    marginBottom: 15,
   },
 
   sectionTitle: {
     fontSize: 19,
     fontWeight: 'bold',
     color: '#263B35',
-    marginBottom: 12,
+  },
+
+  sectionSubtitle: {
+    fontSize: 12,
+    color: '#82928B',
+    marginTop: 5,
+  },
+
+  countBadge: {
+    backgroundColor: '#DDF3E8',
+    minWidth: 35,
+    height: 35,
+    paddingHorizontal: 8,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  countText: {
+    color: '#168C70',
+    fontWeight: 'bold',
   },
 
   recordCard: {
     backgroundColor: '#FFFFFF',
+    marginHorizontal: 20,
+    marginBottom: 11,
     padding: 15,
-    borderRadius: 12,
-    marginBottom: 10,
+    borderRadius: 15,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    elevation: 1,
+    shadowColor: '#173D32',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+  },
+
+  recordLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  recordIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+    backgroundColor: '#E5F5F5',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+
+  recordEmoji: {
+    fontSize: 21,
   },
 
   recordAmount: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     color: '#168C70',
   },
 
   recordDate: {
-    fontSize: 12,
-    color: '#888',
-    marginTop: 4,
+    fontSize: 11,
+    color: '#82928B',
+    marginTop: 5,
   },
 
   actions: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 7,
   },
 
   editButton: {
     backgroundColor: '#168C70',
-    padding: 9,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
     borderRadius: 8,
   },
 
   deleteButton: {
     backgroundColor: '#D9534F',
-    padding: 9,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
     borderRadius: 8,
   },
 
   actionText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
-    fontSize: 12,
+    fontSize: 11,
+  },
+
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 20,
+    padding: 25,
+    borderRadius: 16,
+    alignItems: 'center',
+  },
+
+  emptyIcon: {
+    fontSize: 35,
+  },
+
+  emptyTitle: {
+    color: '#263B35',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginTop: 10,
   },
 
   emptyText: {
-    color: '#888',
+    color: '#82928B',
+    fontSize: 12,
+    marginTop: 6,
     textAlign: 'center',
-    marginTop: 15,
   },
 
-  listContent: {
-    paddingBottom: 30,
+  loader: {
+    marginVertical: 25,
   },
 });
