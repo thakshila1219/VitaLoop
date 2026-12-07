@@ -11,6 +11,7 @@ import MealScreen from '../screens/main/MealScreen';
 import ProgressScreen from '../screens/main/ProgressScreen';
 import ProfileScreen from '../screens/main/ProfileScreen';
 import CalculatorScreen from '../screens/main/CalculatorScreen';
+import SettingsScreen from '../screens/main/SettingsScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -29,9 +30,9 @@ export default function MainTabNavigator() {
       />
 
       <Tab.Screen
-  name="Calculator"
-  component={CalculatorScreen}
-/>
+        name="Calculator"
+        component={CalculatorScreen}
+      />
 
       <Tab.Screen
         name="Meals"
@@ -54,13 +55,18 @@ export default function MainTabNavigator() {
       />
 
       <Tab.Screen
-  name="Profile"
-  component={ProfileScreen}
-/>
+        name="Profile"
+        component={ProfileScreen}
+      />
 
       <Tab.Screen
         name="Progress"
         component={ProgressScreen}
+      />
+
+      <Tab.Screen
+        name="Settings"
+        component={SettingsScreen}
       />
     </Tab.Navigator>
   );
