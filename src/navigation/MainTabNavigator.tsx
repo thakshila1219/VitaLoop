@@ -9,6 +9,8 @@ import ExerciseScreen from '../screens/main/ExerciseScreen';
 import SleepScreen from '../screens/main/SleepScreen';
 import MealScreen from '../screens/main/MealScreen';
 import ProgressScreen from '../screens/main/ProgressScreen';
+import ProfileScreen from '../screens/main/ProfileScreen';
+import CalculatorScreen from '../screens/main/CalculatorScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -25,6 +27,11 @@ export default function MainTabNavigator() {
         name="Home"
         component={DashboardScreen}
       />
+
+      <Tab.Screen
+  name="Calculator"
+  component={CalculatorScreen}
+/>
 
       <Tab.Screen
         name="Meals"
@@ -45,6 +52,11 @@ export default function MainTabNavigator() {
         name="Exercise"
         component={ExerciseScreen}
       />
+
+      <Tab.Screen
+  name="Profile"
+  component={ProfileScreen}
+/>
 
       <Tab.Screen
         name="Progress"
