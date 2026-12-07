@@ -8,41 +8,79 @@ import {
   doc,
   query,
   where,
-  orderBy,
   serverTimestamp,
 } from 'firebase/firestore';
 
 import { db } from './firebase';
 
+export interface WaterRecord {
+  id: string;
+  userId: string;
+  amountMl: number;
+  date: string;
+  createdAt: any;
+}
+
 const waterCollection = collection(db, 'waterRecords');
+
+// Get today's date using the device's local timezone
+const getLocalDate = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+};
 
 // CREATE - Add a water record
 export const addWaterRecord = async (
   userId: string,
   amountMl: number
 ) => {
-  return await addDoc(waterCollection, {
+  if (!userId) {
+    throw new Error('User is not authenticated.');
+  }
+
+  const docRef = await addDoc(waterCollection, {
     userId,
     amountMl,
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDate(),
     createdAt: serverTimestamp(),
   });
+
+  return docRef;
 };
 
-// READ - Get water records of a user
-export const getWaterRecords = async (userId: string) => {
+// READ - Get records belonging to the logged-in user
+export const getWaterRecords = async (
+  userId: string
+): Promise<WaterRecord[]> => {
+  if (!userId) {
+    throw new Error('User is not authenticated.');
+  }
+
   const q = query(
     waterCollection,
-    where('userId', '==', userId),
-    orderBy('createdAt', 'desc')
+    where('userId', '==', userId)
   );
 
   const snapshot = await getDocs(q);
 
-  return snapshot.docs.map((item) => ({
+  const records = snapshot.docs.map((item) => ({
     id: item.id,
     ...item.data(),
-  }));
+  })) as WaterRecord[];
+
+  // Sort records by creation time (newest first)
+  records.sort((a, b) => {
+    const timeA = a.createdAt?.toMillis?.() ?? 0;
+    const timeB = b.createdAt?.toMillis?.() ?? 0;
+
+    return timeB - timeA;
+  });
+
+  return records;
 };
 
 // UPDATE - Update a water record

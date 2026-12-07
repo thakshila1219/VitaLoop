@@ -1,7 +1,9 @@
 
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+
 import DashboardScreen from '../screens/main/DashboardScreen';
+import WaterScreen from '../screens/main/WaterScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -20,6 +22,15 @@ export default function MainTabNavigator() {
         options={{
           title: 'Home',
           tabBarLabel: 'Home',
+        }}
+      />
+
+      <Tab.Screen
+        name="Water"
+        component={WaterScreen}
+        options={{
+          title: 'Water',
+          tabBarLabel: 'Water',
         }}
       />
     </Tab.Navigator>
