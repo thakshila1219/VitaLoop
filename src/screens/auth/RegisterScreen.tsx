@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
   View,
@@ -14,9 +14,16 @@ import {
   Platform,
   Image,
   StatusBar,
+  Animated,
+  Easing,
 } from 'react-native';
 
+import Svg, { Rect } from 'react-native-svg';
+import { Ionicons } from '@expo/vector-icons';
+
 import { useAuth } from '../../context/AuthContext';
+
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 export default function RegisterScreen({ navigation }: any) {
   const { register } = useAuth();
@@ -25,7 +32,39 @@ export default function RegisterScreen({ navigation }: any) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [cardSize, setCardSize] = useState({
+    width: 0,
+    height: 0,
+  });
+
+  // Animated border
+  const borderAnimation = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!cardSize.width || !cardSize.height) return;
+
+    const perimeter = 2 * (cardSize.width + cardSize.height);
+
+    borderAnimation.setValue(0);
+
+    const animation = Animated.loop(
+      Animated.timing(borderAnimation, {
+        toValue: perimeter,
+        duration: 3500,
+        easing: Easing.linear,
+        useNativeDriver: false,
+      }),
+    );
+
+    animation.start();
+
+    return () => animation.stop();
+  }, [cardSize, borderAnimation]);
 
   // Handle new user registration
   const handleRegister = async () => {
@@ -73,7 +112,7 @@ export default function RegisterScreen({ navigation }: any) {
       {/* Background Image */}
       <Image
         source={{
-          uri: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1200',
+          uri: 'https://i.pinimg.com/736x/f9/cd/c3/f9cdc337dddba4df4a1b83b534eada3a.jpg',
         }}
         style={StyleSheet.absoluteFill}
         resizeMode="cover"
@@ -90,12 +129,19 @@ export default function RegisterScreen({ navigation }: any) {
           <ScrollView
             contentContainerStyle={styles.scrollContainer}
             keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
           >
             {/* App Header */}
             <View style={styles.header}>
-              <Text style={styles.logo}>VitaLoop</Text>
+              <View style={styles.logoIcon}>
+                <Ionicons
+                  name="leaf"
+                  size={30}
+                  color="#FFFFFF"
+                />
+              </View>
 
-              <View style={styles.logoLine} />
+              <Text style={styles.logo}>VitaLoop</Text>
 
               <Text style={styles.subtitle}>
                 START YOUR WELLNESS JOURNEY
@@ -106,11 +152,67 @@ export default function RegisterScreen({ navigation }: any) {
               </Text>
             </View>
 
-            {/* Registration Form */}
-            <View style={styles.form}>
-              <Text style={styles.title}>
-                Create Account
-              </Text>
+            {/* Glass Registration Card */}
+            <View
+              style={styles.form}
+              onLayout={(event) => {
+                const { width, height } = event.nativeEvent.layout;
+                setCardSize({ width, height });
+              }}
+            >
+              {/* Animated Glowing Border */}
+              {cardSize.width > 0 && cardSize.height > 0 && (
+                <Svg
+                  width={cardSize.width}
+                  height={cardSize.height}
+                  viewBox={`0 0 ${cardSize.width} ${cardSize.height}`}
+                 style={{
+  position: 'absolute',
+  top: 0,
+  left: 0,
+}}
+                >
+                  {/* Outer Glow */}
+                  <AnimatedRect
+                    x={2}
+                    y={2}
+                    width={cardSize.width - 4}
+                    height={cardSize.height - 4}
+                    rx={25}
+                    fill="none"
+                    stroke="#45FFD0"
+                    strokeWidth={6}
+                    opacity={0.35}
+                    strokeDasharray={`${
+                      (cardSize.width + cardSize.height) * 0.22
+                    } ${
+                      (cardSize.width + cardSize.height) * 0.78
+                    }`}
+                    strokeDashoffset={borderAnimation}
+                  />
+
+                  {/* Bright Moving Border */}
+                  <AnimatedRect
+                    x={2}
+                    y={2}
+                    width={cardSize.width - 4}
+                    height={cardSize.height - 4}
+                    rx={25}
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeDasharray={`${
+                      (cardSize.width + cardSize.height) * 0.22
+                    } ${
+                      (cardSize.width + cardSize.height) * 0.78
+                    }`}
+                    strokeDashoffset={borderAnimation}
+                  />
+                </Svg>
+              )}
+
+              <Text style={styles.title}> REGISTER PAGE</Text>
 
               <Text style={styles.description}>
                 Join VitaLoop and take control of your wellness.
@@ -119,53 +221,117 @@ export default function RegisterScreen({ navigation }: any) {
               {/* Full Name */}
               <Text style={styles.label}>Full Name</Text>
 
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your full name"
-                placeholderTextColor="#91A39A"
-                value={name}
-                onChangeText={setName}
-                autoCapitalize="words"
-                autoCorrect={false}
-              />
+              <View style={styles.inputContainer}>
+                <Ionicons
+                  name="person-outline"
+                  size={20}
+                  color="#45DDB5"
+                />
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your full name"
+                  placeholderTextColor="#D5E5DD"
+                  value={name}
+                  onChangeText={setName}
+                  autoCapitalize="words"
+                  autoCorrect={false}
+                />
+              </View>
 
               {/* Email */}
               <Text style={styles.label}>Email Address</Text>
 
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your email"
-                placeholderTextColor="#91A39A"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
+              <View style={styles.inputContainer}>
+                <Ionicons
+                  name="mail-outline"
+                  size={20}
+                  color="#45DDB5"
+                />
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your email"
+                  placeholderTextColor="#D5E5DD"
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
 
               {/* Password */}
               <Text style={styles.label}>Password</Text>
 
-              <TextInput
-                style={styles.input}
-                placeholder="Create a password"
-                placeholderTextColor="#91A39A"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-              />
+              <View style={styles.inputContainer}>
+                <Ionicons
+                  name="lock-closed-outline"
+                  size={20}
+                  color="#45DDB5"
+                />
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Create a password"
+                  placeholderTextColor="#D5E5DD"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                />
+
+                <TouchableOpacity
+                  onPress={() => setShowPassword(!showPassword)}
+                >
+                  <Ionicons
+                    name={
+                      showPassword
+                        ? 'eye-off-outline'
+                        : 'eye-outline'
+                    }
+                    size={21}
+                    color="#D5E5DD"
+                  />
+                </TouchableOpacity>
+              </View>
 
               {/* Confirm Password */}
               <Text style={styles.label}>Confirm Password</Text>
 
-              <TextInput
-                style={styles.input}
-                placeholder="Re-enter your password"
-                placeholderTextColor="#91A39A"
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                secureTextEntry
-              />
+              <View style={styles.inputContainer}>
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={20}
+                  color="#45DDB5"
+                />
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Re-enter your password"
+                  placeholderTextColor="#D5E5DD"
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  secureTextEntry={!showConfirmPassword}
+                  autoCapitalize="none"
+                />
+
+                <TouchableOpacity
+                  onPress={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
+                >
+                  <Ionicons
+                    name={
+                      showConfirmPassword
+                        ? 'eye-off-outline'
+                        : 'eye-outline'
+                    }
+                    size={21}
+                    color="#D5E5DD"
+                  />
+                </TouchableOpacity>
+              </View>
 
               {/* Create Account Button */}
               <TouchableOpacity
@@ -180,9 +346,17 @@ export default function RegisterScreen({ navigation }: any) {
                 {loading ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <Text style={styles.buttonText}>
-                    Create Account →
-                  </Text>
+                  <>
+                    <Text style={styles.buttonText}>
+                      Create Account
+                    </Text>
+
+                    <Ionicons
+                      name="arrow-forward"
+                      size={20}
+                      color="#FFFFFF"
+                    />
+                  </>
                 )}
               </TouchableOpacity>
 
@@ -219,7 +393,7 @@ const styles = StyleSheet.create({
 
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(12, 43, 32, 0.55)',
+    backgroundColor: 'rgba(12, 43, 32, 0.30)',
   },
 
   container: {
@@ -230,99 +404,113 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: 24,
-    paddingVertical: 30,
+    paddingVertical: 25,
   },
 
   header: {
     alignItems: 'center',
-    marginBottom: 25,
+    marginBottom: 22,
+  },
+
+  logoIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
   },
 
   logo: {
-    fontSize: 42,
+    fontSize: 36,
     fontWeight: 'bold',
     color: '#FFFFFF',
     letterSpacing: 1.5,
   },
 
-  logoLine: {
-    width: 55,
-    height: 3,
-    backgroundColor: '#B9E4C9',
-    borderRadius: 5,
-    marginTop: 10,
-  },
-
   subtitle: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
-    color: '#D7F0DF',
-    letterSpacing: 2.5,
-    marginTop: 14,
+    color: '#E1F0E4',
+    letterSpacing: 2,
+    marginTop: 10,
     textAlign: 'center',
   },
 
   headerDescription: {
-    fontSize: 14,
-    color: '#F0F7F1',
-    marginTop: 8,
+    fontSize: 13,
+    color: '#FFFFFF',
+    marginTop: 7,
   },
 
-  form: {
-    backgroundColor: 'rgba(255,255,255,0.96)',
-    padding: 25,
-    borderRadius: 26,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.8)',
-    elevation: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.18,
-    shadowRadius: 15,
-    shadowOffset: {
-      width: 0,
-      height: 8,
-    },
+ form: {
+  backgroundColor: 'rgba(12, 48, 36, 0.38)',
+  padding: 23,
+  borderRadius: 25,
+  borderWidth: 1,
+  borderColor: 'rgba(255,255,255,0.28)',
+  overflow: 'hidden',
+  elevation: 12,
+  shadowColor: '#45FFD0',
+  shadowOpacity: 0.25,
+  shadowRadius: 18,
+  shadowOffset: {
+    width: 0,
+    height: 8,
   },
+},
 
   title: {
-    fontSize: 28,
+    fontSize: 27,
     fontWeight: 'bold',
-    color: '#203D35',
-    marginBottom: 8,
+    color: '#FFFFFF',
+    marginBottom: 7,
   },
 
   description: {
-    color: '#82938A',
-    marginBottom: 25,
-    fontSize: 14,
+    color: '#D5E9DE',
+    marginBottom: 20,
+    fontSize: 13,
+    lineHeight: 19,
   },
 
   label: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
-    color: '#344F45',
-    marginBottom: 9,
+    color: '#FFFFFF',
+    marginBottom: 8,
+  },
+
+  inputContainer: {
+    height: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
+    borderRadius: 13,
+    paddingHorizontal: 13,
+    marginBottom: 15,
   },
 
   input: {
-    height: 53,
-    backgroundColor: '#F3F8F4',
-    borderWidth: 1,
-    borderColor: '#DFEAE1',
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    marginBottom: 17,
-    fontSize: 15,
-    color: '#203D35',
+    flex: 1,
+    height: '100%',
+    paddingHorizontal: 11,
+    fontSize: 14,
+    color: '#FFFFFF',
   },
 
   registerButton: {
-    height: 56,
+    height: 54,
     backgroundColor: '#168C70',
-    borderRadius: 15,
+    borderRadius: 14,
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8,
+    gap: 10,
+    marginTop: 7,
     elevation: 4,
   },
 
@@ -332,7 +520,7 @@ const styles = StyleSheet.create({
 
   buttonText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: 'bold',
     letterSpacing: 0.3,
   },
@@ -341,26 +529,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: 21,
   },
 
   footerText: {
-    color: '#82938A',
-    fontSize: 14,
+    color: '#E0EEE6',
+    fontSize: 13,
   },
 
   loginText: {
-    color: '#168C70',
+    color: '#65FFD0',
     fontWeight: 'bold',
     fontSize: 14,
   },
 
   bottomText: {
-    color: '#E1F0E4',
-    fontSize: 11,
+    color: '#FFFFFF',
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: 2,
     textAlign: 'center',
-    marginTop: 25,
+    marginTop: 22,
   },
 });

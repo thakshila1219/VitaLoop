@@ -7,10 +7,11 @@ import {
   ScrollView,
   ActivityIndicator,
   Image,
+  Dimensions,
 } from 'react-native';
+
 import { useFocusEffect } from '@react-navigation/native';
 import { BarChart } from 'react-native-chart-kit';
-import { Dimensions } from 'react-native';
 
 import { useAuth } from '../../context/AuthContext';
 import { getWaterRecords } from '../../services/waterService';
@@ -67,6 +68,7 @@ export default function ProgressScreen() {
 
       const newLabels = dates.map((date) => {
         const dateObject = new Date(`${date}T12:00:00`);
+
         return dateObject.toLocaleDateString('en-US', {
           weekday: 'short',
         });
@@ -131,16 +133,31 @@ export default function ProgressScreen() {
     }, [loadProgress]),
   );
 
+  // Shared chart configuration
+  // Emerald green bar colour
   const chartConfig = {
-    backgroundGradientFrom: '#E5F4EC',
-    backgroundGradientTo: '#F4FAF6',
+    backgroundGradientFrom: 'rgba(255,255,255,0)',
+    backgroundGradientTo: 'rgba(255,255,255,0)',
     decimalPlaces: 0,
-    color: (opacity = 1) => `rgba(22, 140, 112, ${opacity})`,
-    labelColor: (opacity = 1) => `rgba(32, 61, 53, ${opacity})`,
+
+    color: (opacity = 1) =>
+      `rgba(22, 140, 112, ${opacity})`,
+
+    labelColor: (opacity = 1) =>
+      `rgba(32, 61, 53, ${opacity})`,
+
+    fillShadowGradient: '#168C70',
+    fillShadowGradientOpacity: 1,
+
     propsForBackgroundLines: {
-      stroke: '#C9E4D7',
+      stroke: 'rgba(32, 100, 75, 0.18)',
       strokeDasharray: '4',
     },
+
+    propsForLabels: {
+      fontSize: 10,
+    },
+
     barPercentage: 0.65,
   };
 
@@ -154,8 +171,11 @@ export default function ProgressScreen() {
           style={StyleSheet.absoluteFill}
           resizeMode="cover"
         />
+
         <View style={styles.loadingOverlay} />
+
         <ActivityIndicator size="large" color="#168C70" />
+
         <Text style={styles.loadingText}>
           Loading your progress...
         </Text>
@@ -180,12 +200,20 @@ export default function ProgressScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTag}>YOUR WELLNESS JOURNEY</Text>
-          <Text style={styles.headerTitle}>Your Progress</Text>
+          <Text style={styles.headerTag}>
+            YOUR WELLNESS JOURNEY
+          </Text>
+
+          <Text style={styles.headerTitle}>
+            Your Progress
+          </Text>
+
           <Text style={styles.headerSubtitle}>
             Small steps every day create a healthier you.
           </Text>
+
           <View style={styles.weekBadge}>
             <Text style={styles.weekBadgeText}>
               LAST 7 DAYS
@@ -197,18 +225,24 @@ export default function ProgressScreen() {
           <Text style={styles.errorText}>{error}</Text>
         ) : null}
 
+        {/* Section Heading */}
         <View style={styles.sectionHeading}>
-          <Text style={styles.sectionTitle}>Weekly Overview</Text>
+          <Text style={styles.sectionTitle}>
+            Weekly Overview
+          </Text>
+
           <Text style={styles.sectionSubtitle}>
             Track your daily wellness activities
           </Text>
         </View>
 
-        <View style={[styles.card, styles.waterCard]}>
+        {/* Water Chart */}
+        <View style={styles.card}>
           <View style={styles.cardHeading}>
             <View style={styles.iconCircle}>
               <Text style={styles.cardEmoji}>💧</Text>
             </View>
+
             <View style={styles.cardHeadingText}>
               <Text style={styles.cardTitle}>Water Intake</Text>
               <Text style={styles.cardDescription}>
@@ -233,11 +267,13 @@ export default function ProgressScreen() {
           />
         </View>
 
-        <View style={[styles.card, styles.exerciseCard]}>
+        {/* Exercise Chart */}
+        <View style={styles.card}>
           <View style={styles.cardHeading}>
             <View style={styles.iconCircle}>
               <Text style={styles.cardEmoji}>🏃</Text>
             </View>
+
             <View style={styles.cardHeadingText}>
               <Text style={styles.cardTitle}>Exercise</Text>
               <Text style={styles.cardDescription}>
@@ -262,11 +298,13 @@ export default function ProgressScreen() {
           />
         </View>
 
-        <View style={[styles.card, styles.sleepCard]}>
+        {/* Sleep Chart */}
+        <View style={styles.card}>
           <View style={styles.cardHeading}>
             <View style={styles.iconCircle}>
               <Text style={styles.cardEmoji}>😴</Text>
             </View>
+
             <View style={styles.cardHeadingText}>
               <Text style={styles.cardTitle}>Sleep</Text>
               <Text style={styles.cardDescription}>
@@ -278,15 +316,20 @@ export default function ProgressScreen() {
           <BarChart
             data={{
               labels,
-              datasets: [{
-                data: sleepData.map((value) =>
-                  Number((value / 60).toFixed(1))
-                ),
-              }],
+              datasets: [
+                {
+                  data: sleepData.map((value) =>
+                    Number((value / 60).toFixed(1)),
+                  ),
+                },
+              ],
             }}
             width={screenWidth - 60}
             height={220}
-            chartConfig={chartConfig}
+            chartConfig={{
+              ...chartConfig,
+              decimalPlaces: 1,
+            }}
             yAxisLabel=""
             yAxisSuffix=" h"
             fromZero
@@ -295,11 +338,13 @@ export default function ProgressScreen() {
           />
         </View>
 
-        <View style={[styles.card, styles.mealCard]}>
+        {/* Meals Chart */}
+        <View style={styles.card}>
           <View style={styles.cardHeading}>
             <View style={styles.iconCircle}>
               <Text style={styles.cardEmoji}>🍎</Text>
             </View>
+
             <View style={styles.cardHeadingText}>
               <Text style={styles.cardTitle}>Meals</Text>
               <Text style={styles.cardDescription}>
@@ -344,7 +389,7 @@ const styles = StyleSheet.create({
 
   backgroundOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(15, 45, 30, 0.38)',
+    backgroundColor: 'rgba(35, 95, 55, 0.18)',
   },
 
   content: {
@@ -352,7 +397,7 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    backgroundColor: 'rgba(20, 75, 55, 0.88)',
+    backgroundColor: 'rgba(20, 75, 59, 0.92)',
     paddingHorizontal: 22,
     paddingTop: 58,
     paddingBottom: 28,
@@ -418,33 +463,18 @@ const styles = StyleSheet.create({
   },
 
   card: {
+    backgroundColor: 'rgba(255,255,255,0.78)',
     marginHorizontal: 15,
     marginTop: 17,
     padding: 13,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.55)',
+    borderColor: 'rgba(255,255,255,0.75)',
     elevation: 4,
     shadowColor: '#173D2D',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.13,
     shadowRadius: 7,
-  },
-
-  waterCard: {
-    backgroundColor: 'rgba(222, 243, 239, 0.91)',
-  },
-
-  exerciseCard: {
-    backgroundColor: 'rgba(226, 243, 231, 0.91)',
-  },
-
-  sleepCard: {
-    backgroundColor: 'rgba(235, 243, 235, 0.91)',
-  },
-
-  mealCard: {
-    backgroundColor: 'rgba(225, 243, 237, 0.91)',
   },
 
   cardHeading: {
@@ -458,7 +488,7 @@ const styles = StyleSheet.create({
     width: 43,
     height: 43,
     borderRadius: 15,
-    backgroundColor: 'rgba(255,255,255,0.75)',
+    backgroundColor: 'rgba(226,243,234,0.75)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 11,
@@ -498,7 +528,7 @@ const styles = StyleSheet.create({
 
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    backgroundColor: 'rgba(35,95,55,0.18)',
   },
 
   loadingText: {

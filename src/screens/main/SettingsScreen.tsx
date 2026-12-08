@@ -55,12 +55,15 @@ export default function SettingsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+        {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerIcon}>
             <Text style={styles.headerEmoji}>⚙️</Text>
           </View>
 
-          <Text style={styles.headerTag}>PERSONALISE YOUR EXPERIENCE</Text>
+          <Text style={styles.headerTag}>
+            PERSONALISE YOUR EXPERIENCE
+          </Text>
 
           <Text style={styles.heading}>Settings</Text>
 
@@ -69,6 +72,7 @@ export default function SettingsScreen() {
           </Text>
         </View>
 
+        {/* Account Section */}
         <Text style={styles.sectionTitle}>ACCOUNT</Text>
 
         <TouchableOpacity
@@ -82,6 +86,7 @@ export default function SettingsScreen() {
 
           <View style={styles.optionInfo}>
             <Text style={styles.optionTitle}>My Profile</Text>
+
             <Text style={styles.optionDescription}>
               View and update your personal details
             </Text>
@@ -90,7 +95,10 @@ export default function SettingsScreen() {
           <Text style={styles.arrow}>›</Text>
         </TouchableOpacity>
 
-        <Text style={styles.sectionTitle}>APP INFORMATION</Text>
+        {/* App Information */}
+        <Text style={styles.sectionTitle}>
+          APP INFORMATION
+        </Text>
 
         <View style={styles.optionCard}>
           <View style={styles.optionIcon}>
@@ -101,6 +109,7 @@ export default function SettingsScreen() {
             <Text style={styles.optionTitle}>
               Privacy & Security
             </Text>
+
             <Text style={styles.optionDescription}>
               Your health records are stored securely in your account
             </Text>
@@ -113,14 +122,21 @@ export default function SettingsScreen() {
           </View>
 
           <View style={styles.optionInfo}>
-            <Text style={styles.optionTitle}>About VitaLoop</Text>
+            <Text style={styles.optionTitle}>
+              About VitaLoop
+            </Text>
+
             <Text style={styles.optionDescription}>
               Personal Health & Wellness Tracker
             </Text>
-            <Text style={styles.version}>Version 1.0.0</Text>
+
+            <Text style={styles.version}>
+              Version 1.0.0
+            </Text>
           </View>
         </View>
 
+        {/* Session */}
         <Text style={styles.sectionTitle}>SESSION</Text>
 
         <TouchableOpacity
@@ -129,15 +145,20 @@ export default function SettingsScreen() {
           activeOpacity={0.8}
         >
           <Text style={styles.logoutEmoji}>🚪</Text>
+
           <Text style={styles.logoutText}>Logout</Text>
+
           <Text style={styles.logoutArrow}>›</Text>
         </TouchableOpacity>
 
+        {/* Footer */}
         <View style={styles.footer}>
           <Text style={styles.footerEmoji}>🌿</Text>
+
           <Text style={styles.footerText}>
             Take care of yourself with VitaLoop
           </Text>
+
           <Text style={styles.footerSubtext}>
             Your wellness journey starts with you.
           </Text>
@@ -159,7 +180,7 @@ const styles = StyleSheet.create({
 
   backgroundOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(15, 45, 30, 0.42)',
+    backgroundColor: 'rgba(35, 95, 55, 0.18)',
   },
 
   content: {
@@ -167,7 +188,7 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    backgroundColor: 'rgba(20, 75, 55, 0.88)',
+    backgroundColor: 'rgba(20, 75, 59, 0.92)',
     paddingHorizontal: 23,
     paddingTop: 55,
     paddingBottom: 30,
@@ -220,7 +241,7 @@ const styles = StyleSheet.create({
   },
 
   optionCard: {
-    backgroundColor: 'rgba(226, 243, 231, 0.92)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
     padding: 16,
     borderRadius: 18,
     flexDirection: 'row',
@@ -228,11 +249,11 @@ const styles = StyleSheet.create({
     marginHorizontal: 17,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.6)',
-    elevation: 3,
+    borderColor: 'rgba(255,255,255,0.75)',
+    elevation: 4,
     shadowColor: '#173D2D',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
+    shadowOpacity: 0.13,
+    shadowRadius: 7,
     shadowOffset: { width: 0, height: 3 },
   },
 
@@ -240,7 +261,7 @@ const styles = StyleSheet.create({
     width: 45,
     height: 45,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.75)',
+    backgroundColor: 'rgba(226,243,234,0.75)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 13,
@@ -281,7 +302,7 @@ const styles = StyleSheet.create({
   },
 
   logoutButton: {
-    backgroundColor: 'rgba(252, 232, 232, 0.94)',
+    backgroundColor: 'rgba(252,232,232,0.90)',
     borderWidth: 1,
     borderColor: '#F1D6D4',
     padding: 16,

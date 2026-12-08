@@ -2,6 +2,7 @@
 import React from 'react';
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 
 import DashboardScreen from '../screens/main/DashboardScreen';
 import WaterScreen from '../screens/main/WaterScreen';
@@ -15,59 +16,114 @@ import SettingsScreen from '../screens/main/SettingsScreen';
 
 const Tab = createBottomTabNavigator();
 
+const tabIcons: Record<
+  string,
+  {
+    active: keyof typeof Ionicons.glyphMap;
+    inactive: keyof typeof Ionicons.glyphMap;
+  }
+> = {
+  Home: {
+    active: 'grid',
+    inactive: 'grid-outline',
+  },
+  Calculator: {
+    active: 'calculator',
+    inactive: 'calculator-outline',
+  },
+  Meals: {
+    active: 'restaurant',
+    inactive: 'restaurant-outline',
+  },
+  Water: {
+    active: 'water',
+    inactive: 'water-outline',
+  },
+  Sleep: {
+    active: 'moon',
+    inactive: 'moon-outline',
+  },
+  Exercise: {
+    active: 'barbell',
+    inactive: 'barbell-outline',
+  },
+  Profile: {
+    active: 'person',
+    inactive: 'person-outline',
+  },
+  Progress: {
+    active: 'analytics',
+    inactive: 'analytics-outline',
+  },
+  Settings: {
+    active: 'options',
+    inactive: 'options-outline',
+  },
+};
+
 export default function MainTabNavigator() {
   return (
     <Tab.Navigator
-      screenOptions={{
+      screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: '#168C70',
-        tabBarInactiveTintColor: '#888888',
-      }}
+
+        tabBarShowLabel: true,
+
+        tabBarActiveTintColor: '#FFFFFF',
+        tabBarInactiveTintColor: '#B2C9BF',
+
+        tabBarStyle: {
+          backgroundColor: '#144B3B',
+          height: 65,
+          paddingTop: 6,
+          paddingBottom: 5,
+          borderTopWidth: 0,
+          elevation: 10,
+          shadowColor: '#000000',
+          shadowOpacity: 0.15,
+          shadowRadius: 8,
+          shadowOffset: {
+            width: 0,
+            height: -3,
+          },
+        },
+
+        tabBarItemStyle: {
+          marginHorizontal: 2,
+          marginVertical: 3,
+          borderRadius: 10,
+        },
+
+        tabBarLabelStyle: {
+          fontSize: 9,
+          fontWeight: '600',
+          marginTop: 2,
+        },
+
+        tabBarIcon: ({ focused, color }) => {
+          const icons = tabIcons[route.name];
+
+          return (
+            <Ionicons
+              name={focused ? icons.active : icons.inactive}
+              size={22}
+              color={color}
+            />
+          );
+        },
+
+        tabBarActiveBackgroundColor: '#168C70',
+      })}
     >
-      <Tab.Screen
-        name="Home"
-        component={DashboardScreen}
-      />
-
-      <Tab.Screen
-        name="Calculator"
-        component={CalculatorScreen}
-      />
-
-      <Tab.Screen
-        name="Meals"
-        component={MealScreen}
-      />
-
-      <Tab.Screen
-        name="Water"
-        component={WaterScreen}
-      />
-
-      <Tab.Screen
-        name="Sleep"
-        component={SleepScreen}
-      />
-
-      <Tab.Screen
-        name="Exercise"
-        component={ExerciseScreen}
-      />
-
-      <Tab.Screen
-        name="Profile"
-        component={ProfileScreen}
-      />
-
-      <Tab.Screen
-        name="Progress"
-        component={ProgressScreen}
-      />
-
-      <Tab.Screen
-        name="Settings"
-        component={SettingsScreen}
-      />
+      <Tab.Screen name="Home" component={DashboardScreen} />
+      <Tab.Screen name="Calculator" component={CalculatorScreen} />
+      <Tab.Screen name="Meals" component={MealScreen} />
+      <Tab.Screen name="Water" component={WaterScreen} />
+      <Tab.Screen name="Sleep" component={SleepScreen} />
+      <Tab.Screen name="Exercise" component={ExerciseScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Progress" component={ProgressScreen} />
+      <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
   );
 }

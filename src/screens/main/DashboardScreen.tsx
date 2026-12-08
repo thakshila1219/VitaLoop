@@ -353,37 +353,36 @@ export default function DashboardScreen() {
   );
 }
 
+
 const styles = StyleSheet.create({
   screenRoot: {
     flex: 1,
-    backgroundColor: '#EAF4EC',
+    backgroundColor: '#08291E',
   },
 
- backgroundOverlay: {
-  ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(9, 39, 25, 0.28)',
-},
+  backgroundOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(3, 22, 15, 0.42)',
+  },
+
   container: {
     flex: 1,
     backgroundColor: 'transparent',
   },
 
   content: {
-    paddingBottom: 30,
+    paddingBottom: 35,
   },
 
   header: {
-    backgroundColor: 'rgba(7, 65, 46, 0.96)',
+    backgroundColor: 'rgba(3, 30, 22, 0.82)',
     paddingHorizontal: 22,
     paddingTop: 55,
     paddingBottom: 25,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
-    elevation: 7,
-    shadowColor: '#173D32',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
   },
 
   headerTop: {
@@ -397,7 +396,7 @@ const styles = StyleSheet.create({
   },
 
   greeting: {
-    color: '#C8F0DF',
+    color: '#A8D9C0',
     fontSize: 11,
     fontWeight: 'bold',
     letterSpacing: 2,
@@ -411,7 +410,7 @@ const styles = StyleSheet.create({
   },
 
   date: {
-    color: '#D9F5EA',
+    color: '#C3DCD0',
     fontSize: 13,
     marginTop: 7,
   },
@@ -420,24 +419,24 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: '#D9F5EA',
+    backgroundColor: 'rgba(179, 224, 196, 0.2)',
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 12,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: 'rgba(220,255,235,0.65)',
   },
 
   profileInitial: {
-    color: '#168C70',
+    color: '#FFFFFF',
     fontSize: 23,
     fontWeight: 'bold',
   },
 
   headerMessage: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(183, 224, 199, 0.10)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: 'rgba(255,255,255,0.17)',
     borderRadius: 18,
     padding: 16,
     marginTop: 25,
@@ -450,7 +449,7 @@ const styles = StyleSheet.create({
   },
 
   headerMessageText: {
-    color: '#D9F5EA',
+    color: '#C6E4D4',
     fontSize: 12,
     marginTop: 6,
   },
@@ -467,24 +466,26 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 21,
     fontWeight: 'bold',
-    color: '#203D35',
+    color: '#FFFFFF',
   },
 
   sectionSubtitle: {
     fontSize: 12,
-    color: '#71857B',
+    color: '#C0D6C9',
     marginTop: 5,
   },
 
   todayBadge: {
-    backgroundColor: '#DDF3E8',
-    color: '#168C70',
+    backgroundColor: 'rgba(160, 219, 184, 0.20)',
+    color: '#C9F3D9',
     fontSize: 10,
     fontWeight: 'bold',
     paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: 20,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(190,255,215,0.25)',
   },
 
   cardsContainer: {
@@ -492,17 +493,17 @@ const styles = StyleSheet.create({
   },
 
   progressCard: {
-    backgroundColor: 'rgba(238, 248, 239, 0.85)',
+    backgroundColor: 'rgba(5, 37, 27, 0.78)',
     borderRadius: 20,
     padding: 19,
     marginBottom: 15,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.9)',
-    elevation: 4,
-    shadowColor: '#173D32',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.09,
-    shadowRadius: 9,
+    borderColor: 'rgba(210,255,228,0.22)',
+    elevation: 6,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
   },
 
   cardTopRow: {
@@ -515,9 +516,11 @@ const styles = StyleSheet.create({
     width: 47,
     height: 47,
     borderRadius: 15,
-    backgroundColor: '#EAF6F0',
+    backgroundColor: 'rgba(174, 225, 193, 0.16)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.13)',
   },
 
   cardIcon: {
@@ -525,10 +528,10 @@ const styles = StyleSheet.create({
   },
 
   percentage: {
-    color: '#168C70',
+    color: '#BDF0D0',
     fontSize: 14,
     fontWeight: 'bold',
-    backgroundColor: '#E8F5ED',
+    backgroundColor: 'rgba(129, 207, 157, 0.16)',
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 15,
@@ -536,14 +539,14 @@ const styles = StyleSheet.create({
   },
 
   cardTitle: {
-    color: '#203D35',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
     marginTop: 14,
   },
 
   cardValue: {
-    color: '#168C70',
+    color: '#A8E6C1',
     fontSize: 21,
     fontWeight: 'bold',
     marginTop: 7,
@@ -551,7 +554,7 @@ const styles = StyleSheet.create({
 
   progressBackground: {
     height: 9,
-    backgroundColor: '#E6F0EB',
+    backgroundColor: 'rgba(255,255,255,0.15)',
     borderRadius: 10,
     marginTop: 15,
     overflow: 'hidden',
@@ -559,29 +562,29 @@ const styles = StyleSheet.create({
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#239B69',
+    backgroundColor: '#72D49A',
     borderRadius: 10,
   },
 
   cardDescription: {
-    color: '#82928B',
+    color: '#B7CFC1',
     fontSize: 12,
     marginTop: 10,
   },
 
   mealCard: {
-    backgroundColor: 'rgba(255,255,255,0.96)',
+    backgroundColor: 'rgba(5, 37, 27, 0.82)',
     marginHorizontal: 20,
     marginTop: 3,
     padding: 21,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.9)',
-    elevation: 4,
-    shadowColor: '#173D32',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.09,
-    shadowRadius: 9,
+    borderColor: 'rgba(210,255,228,0.22)',
+    elevation: 6,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
   },
 
   mealTopRow: {
@@ -591,13 +594,13 @@ const styles = StyleSheet.create({
   },
 
   mealTitle: {
-    color: '#203D35',
+    color: '#FFFFFF',
     fontSize: 17,
     fontWeight: 'bold',
   },
 
   mealSubtitle: {
-    color: '#82928B',
+    color: '#B7CFC1',
     fontSize: 12,
     marginTop: 5,
   },
@@ -606,9 +609,11 @@ const styles = StyleSheet.create({
     width: 47,
     height: 47,
     borderRadius: 15,
-    backgroundColor: '#FFF3E2',
+    backgroundColor: 'rgba(174, 225, 193, 0.16)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.13)',
   },
 
   mealIcon: {
@@ -617,7 +622,7 @@ const styles = StyleSheet.create({
 
   mealDivider: {
     height: 1,
-    backgroundColor: '#EDF1EE',
+    backgroundColor: 'rgba(255,255,255,0.18)',
     marginVertical: 19,
   },
 
@@ -628,19 +633,19 @@ const styles = StyleSheet.create({
   },
 
   mealStatValue: {
-    color: '#168C70',
+    color: '#A8E6C1',
     fontSize: 26,
     fontWeight: 'bold',
   },
 
   calorieValue: {
-    color: '#E69A35',
+    color: '#F4C879',
     fontSize: 26,
     fontWeight: 'bold',
   },
 
   mealStatLabel: {
-    color: '#82928B',
+    color: '#B7CFC1',
     fontSize: 12,
     marginTop: 5,
   },
@@ -648,7 +653,7 @@ const styles = StyleSheet.create({
   mealVerticalDivider: {
     width: 1,
     height: 45,
-    backgroundColor: '#EDF1EE',
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
 
   loader: {
@@ -656,7 +661,7 @@ const styles = StyleSheet.create({
   },
 
   errorText: {
-    color: '#D32F2F',
+    color: '#FFB4A9',
     textAlign: 'center',
     margin: 20,
   },
@@ -672,14 +677,14 @@ const styles = StyleSheet.create({
   },
 
   footerText: {
-    color: '#47685A',
+    color: '#E0F4E7',
     fontSize: 14,
     fontWeight: 'bold',
     marginTop: 9,
   },
 
   footerSubText: {
-    color: '#71857B',
+    color: '#B7CFC1',
     fontSize: 11,
     marginTop: 6,
   },

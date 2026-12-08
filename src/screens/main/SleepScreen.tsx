@@ -259,7 +259,7 @@ export default function SleepScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Night Background Image */}
+      {/* Background Image */}
       <Image
         source={{
           uri: 'https://i.pinimg.com/736x/6f/ab/68/6fab68ab17ba6723a47025db632f7d36.jpg',
@@ -268,7 +268,7 @@ export default function SleepScreen() {
         resizeMode="cover"
       />
 
-      {/* Background Overlay */}
+      {/* Green Background Overlay */}
       <View style={styles.backgroundOverlay} />
 
       <FlatList
@@ -278,7 +278,6 @@ export default function SleepScreen() {
         renderItem={renderRecord}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-
         ListHeaderComponent={
           <View>
             {/* Header */}
@@ -371,7 +370,7 @@ export default function SleepScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Enter hours"
-                placeholderTextColor="#82968B"
+                placeholderTextColor="#82938A"
                 keyboardType="number-pad"
                 value={hours}
                 onChangeText={setHours}
@@ -384,7 +383,7 @@ export default function SleepScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Enter minutes (0 - 59)"
-                placeholderTextColor="#82968B"
+                placeholderTextColor="#82938A"
                 keyboardType="number-pad"
                 value={minutes}
                 onChangeText={setMinutes}
@@ -397,7 +396,7 @@ export default function SleepScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="2026-12-08"
-                placeholderTextColor="#82968B"
+                placeholderTextColor="#82938A"
                 value={date}
                 onChangeText={setDate}
               />
@@ -455,13 +454,12 @@ export default function SleepScreen() {
             {loading && (
               <ActivityIndicator
                 size="large"
-                color="#FFFFFF"
+                color="#168C70"
                 style={styles.loader}
               />
             )}
           </View>
         }
-
         ListEmptyComponent={
           loading ? undefined : (
             <View style={styles.emptyCard}>
@@ -478,9 +476,7 @@ export default function SleepScreen() {
             </View>
           )
         }
-
         contentContainerStyle={styles.content}
-
         ListFooterComponent={
           <Text style={styles.footerText}>
             Good sleep is the foundation of good health.
@@ -494,16 +490,12 @@ export default function SleepScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#14251F',
+    backgroundColor: '#E5F4EC',
   },
 
   backgroundOverlay: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: 'rgba(13, 35, 29, 0.35)',
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(35, 95, 55, 0.18)',
   },
 
   list: {
@@ -515,7 +507,7 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    backgroundColor: 'rgba(18, 75, 59, 0.88)',
+    backgroundColor: 'rgba(20, 75, 59, 0.92)',
     paddingHorizontal: 22,
     paddingTop: 58,
     paddingBottom: 30,
@@ -527,7 +519,7 @@ const styles = StyleSheet.create({
   },
 
   headerSmall: {
-    color: '#D4F2E7',
+    color: '#BCE8D4',
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1.5,
@@ -541,7 +533,7 @@ const styles = StyleSheet.create({
   },
 
   headerSubtitle: {
-    color: '#E1F5ED',
+    color: '#D9F5EA',
     fontSize: 13,
     marginTop: 6,
   },
@@ -550,7 +542,9 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 20,
-    backgroundColor: 'rgba(231, 247, 239, 0.95)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -560,17 +554,17 @@ const styles = StyleSheet.create({
   },
 
   summaryCard: {
-    backgroundColor: 'rgba(225, 243, 234, 0.91)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
     marginHorizontal: 18,
     marginTop: 20,
     padding: 20,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.55)',
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 9,
+    borderColor: 'rgba(255,255,255,0.75)',
+    elevation: 4,
+    shadowColor: '#173D2D',
+    shadowOpacity: 0.13,
+    shadowRadius: 7,
     shadowOffset: { width: 0, height: 4 },
   },
 
@@ -581,7 +575,7 @@ const styles = StyleSheet.create({
   },
 
   summaryLabel: {
-    color: '#60796C',
+    color: '#168C70',
     fontSize: 11,
     fontWeight: 'bold',
     letterSpacing: 1,
@@ -590,12 +584,12 @@ const styles = StyleSheet.create({
   summaryValue: {
     fontSize: 31,
     fontWeight: 'bold',
-    color: '#16765E',
+    color: '#203D35',
     marginTop: 9,
   },
 
   goalText: {
-    color: '#71877A',
+    color: '#71877B',
     fontSize: 13,
     marginTop: 5,
   },
@@ -604,11 +598,11 @@ const styles = StyleSheet.create({
     width: 78,
     height: 78,
     borderRadius: 39,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: 'rgba(226,243,234,0.75)',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#B8E2CE',
+    borderColor: '#168C70',
   },
 
   progressPercentage: {
@@ -618,14 +612,14 @@ const styles = StyleSheet.create({
   },
 
   progressCaption: {
-    color: '#71847A',
+    color: '#71877B',
     fontSize: 9,
     marginTop: 2,
   },
 
   progressBackground: {
     height: 11,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: 'rgba(22,140,112,0.15)',
     borderRadius: 10,
     marginTop: 20,
     overflow: 'hidden',
@@ -638,24 +632,24 @@ const styles = StyleSheet.create({
   },
 
   progressMessage: {
-    color: '#16765E',
+    color: '#245343',
     fontSize: 12,
     fontWeight: '600',
     marginTop: 11,
   },
 
   formCard: {
-    backgroundColor: 'rgba(248, 253, 249, 0.91)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
     marginHorizontal: 18,
     marginTop: 20,
     padding: 20,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.65)',
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 9,
+    borderColor: 'rgba(255,255,255,0.75)',
+    elevation: 4,
+    shadowColor: '#173D2D',
+    shadowOpacity: 0.13,
+    shadowRadius: 7,
     shadowOffset: { width: 0, height: 4 },
   },
 
@@ -669,11 +663,11 @@ const styles = StyleSheet.create({
   formTitle: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#263B35',
+    color: '#203D35',
   },
 
   formSubtitle: {
-    color: '#71877A',
+    color: '#71877B',
     fontSize: 12,
     marginTop: 5,
   },
@@ -683,7 +677,7 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    color: '#34483F',
+    color: '#245343',
     fontSize: 13,
     fontWeight: '700',
     marginBottom: 9,
@@ -691,13 +685,13 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: 'rgba(226, 243, 234, 0.75)',
+    backgroundColor: 'rgba(226,243,234,0.75)',
     borderWidth: 1,
-    borderColor: '#C9E2D4',
+    borderColor: 'rgba(22,140,112,0.18)',
     borderRadius: 12,
     padding: 15,
     fontSize: 15,
-    color: '#263B35',
+    color: '#203D35',
   },
 
   saveButton: {
@@ -707,6 +701,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 20,
     elevation: 3,
+    shadowColor: '#168C70',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
   },
 
   disabledButton: {
@@ -725,7 +723,7 @@ const styles = StyleSheet.create({
   },
 
   cancelText: {
-    color: '#D9534F',
+    color: '#C43D3D',
     fontWeight: 'bold',
   },
 
@@ -745,7 +743,7 @@ const styles = StyleSheet.create({
   },
 
   historySubtitle: {
-    color: '#E0F0E7',
+    color: '#E0F3E9',
     fontSize: 12,
     marginTop: 4,
   },
@@ -754,7 +752,9 @@ const styles = StyleSheet.create({
     minWidth: 35,
     height: 35,
     borderRadius: 18,
-    backgroundColor: 'rgba(225, 243, 234, 0.95)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.75)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
@@ -766,18 +766,18 @@ const styles = StyleSheet.create({
   },
 
   recordCard: {
-    backgroundColor: 'rgba(235, 247, 239, 0.93)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
     marginHorizontal: 18,
     marginBottom: 12,
     padding: 15,
     borderRadius: 17,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.55)',
+    borderColor: 'rgba(255,255,255,0.75)',
     flexDirection: 'row',
     alignItems: 'center',
     elevation: 3,
-    shadowColor: '#000',
-    shadowOpacity: 0.10,
+    shadowColor: '#173D2D',
+    shadowOpacity: 0.12,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
   },
@@ -786,7 +786,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 15,
-    backgroundColor: '#D5EEE1',
+    backgroundColor: 'rgba(226,243,234,0.75)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
   recordDuration: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#263B35',
+    color: '#203D35',
   },
 
   recordSubtitle: {
@@ -813,7 +813,7 @@ const styles = StyleSheet.create({
   },
 
   recordDate: {
-    color: '#71877A',
+    color: '#71877B',
     marginTop: 4,
     fontSize: 11,
   },
@@ -831,7 +831,7 @@ const styles = StyleSheet.create({
   },
 
   deleteButton: {
-    backgroundColor: '#D9534F',
+    backgroundColor: '#C43D3D',
     paddingVertical: 9,
     paddingHorizontal: 10,
     borderRadius: 8,
@@ -844,10 +844,12 @@ const styles = StyleSheet.create({
   },
 
   emptyCard: {
-    backgroundColor: 'rgba(235, 247, 239, 0.93)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
     marginHorizontal: 18,
     padding: 25,
     borderRadius: 17,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.75)',
     alignItems: 'center',
   },
 
@@ -857,13 +859,13 @@ const styles = StyleSheet.create({
   },
 
   emptyTitle: {
-    color: '#34483F',
+    color: '#203D35',
     fontSize: 16,
     fontWeight: 'bold',
   },
 
   emptyText: {
-    color: '#71877A',
+    color: '#71877B',
     textAlign: 'center',
     fontSize: 12,
     lineHeight: 19,
@@ -876,7 +878,7 @@ const styles = StyleSheet.create({
 
   footerText: {
     textAlign: 'center',
-    color: '#F0F8F3',
+    color: '#FFFFFF',
     fontSize: 11,
     marginTop: 15,
     marginBottom: 15,

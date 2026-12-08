@@ -55,7 +55,7 @@ export default function MealScreen() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Load meal records
+  // Load meal records from Firestore
   const loadRecords = async () => {
     if (!user?.uid) {
       setRecords([]);
@@ -101,7 +101,7 @@ export default function MealScreen() {
     setEditingId(null);
   };
 
-  // Add or update meal
+  // Add or update meal record
   const handleSave = async () => {
     if (!user?.uid) {
       Alert.alert('Error', 'Please login again.');
@@ -190,7 +190,7 @@ export default function MealScreen() {
     setEditingId(record.id);
   };
 
-  // Delete meal
+  // Delete meal record
   const handleDelete = (recordId: string) => {
     Alert.alert(
       'Delete Meal',
@@ -261,7 +261,7 @@ export default function MealScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Healthy Food Background */}
+      {/* Background Image */}
       <Image
         source={{
           uri: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1200',
@@ -270,7 +270,7 @@ export default function MealScreen() {
         resizeMode="cover"
       />
 
-      {/* Background Overlay */}
+      {/* Light Green Background Overlay */}
       <View style={styles.backgroundOverlay} />
 
       <FlatList
@@ -483,7 +483,7 @@ export default function MealScreen() {
             {loading && (
               <ActivityIndicator
                 size="large"
-                color="#FFFFFF"
+                color="#168C70"
                 style={styles.loader}
               />
             )}
@@ -519,16 +519,12 @@ export default function MealScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#243D30',
+    backgroundColor: '#E8F4EC',
   },
 
   backgroundOverlay: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: 'rgba(18, 42, 29, 0.38)',
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(35, 95, 55, 0.18)',
   },
 
   list: {
@@ -539,13 +535,16 @@ const styles = StyleSheet.create({
     paddingBottom: 35,
   },
 
+  // Dark Green Header
   header: {
-    backgroundColor: 'rgba(20, 91, 66, 0.88)',
+    backgroundColor: 'rgba(20, 75, 59, 0.92)',
     paddingHorizontal: 22,
     paddingTop: 58,
     paddingBottom: 28,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
+    borderBottomWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -575,7 +574,9 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 20,
-    backgroundColor: 'rgba(235, 248, 239, 0.95)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -584,18 +585,19 @@ const styles = StyleSheet.create({
     fontSize: 34,
   },
 
+  // Translucent White Summary Card
   summaryCard: {
-    backgroundColor: 'rgba(222, 243, 231, 0.92)',
-    padding: 21,
-    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.78)',
+    padding: 20,
+    borderRadius: 20,
     marginHorizontal: 18,
     marginTop: 20,
-    marginBottom: 22,
+    marginBottom: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.6)',
-    elevation: 4,
+    borderColor: 'rgba(255,255,255,0.85)',
+    elevation: 5,
     shadowColor: '#000',
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.13,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
   },
@@ -622,7 +624,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 17,
-    backgroundColor: 'rgba(255,255,255,0.8)',
+    backgroundColor: 'rgba(225,243,231,0.85)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -645,7 +647,7 @@ const styles = StyleSheet.create({
 
   summaryDivider: {
     height: 1,
-    backgroundColor: '#BBDCCB',
+    backgroundColor: 'rgba(22,118,94,0.18)',
     marginVertical: 17,
   },
 
@@ -666,17 +668,18 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
+  // Translucent White Form Card
   formCard: {
-    backgroundColor: 'rgba(248, 253, 249, 0.93)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
     padding: 20,
     borderRadius: 22,
     marginHorizontal: 18,
     marginBottom: 25,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.65)',
-    elevation: 4,
+    borderColor: 'rgba(255,255,255,0.85)',
+    elevation: 5,
     shadowColor: '#000',
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.13,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
   },
@@ -691,7 +694,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 15,
-    backgroundColor: '#DDF1E5',
+    backgroundColor: 'rgba(221,241,229,0.9)',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -722,9 +725,9 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: 'rgba(226, 243, 234, 0.8)',
+    backgroundColor: 'rgba(226,243,234,0.75)',
     borderWidth: 1,
-    borderColor: '#CDE3D5',
+    borderColor: 'rgba(22,140,112,0.22)',
     borderRadius: 12,
     padding: 14,
     fontSize: 15,
@@ -743,9 +746,9 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     paddingHorizontal: 12,
     borderRadius: 11,
-    backgroundColor: '#E4F1E9',
+    backgroundColor: 'rgba(226,243,234,0.85)',
     borderWidth: 1,
-    borderColor: '#D6E9DD',
+    borderColor: 'rgba(22,140,112,0.18)',
   },
 
   selectedMealType: {
@@ -775,6 +778,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 23,
     elevation: 3,
+    shadowColor: '#168C70',
+    shadowOpacity: 0.22,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
   },
 
   disabledButton: {
@@ -813,13 +820,13 @@ const styles = StyleSheet.create({
   },
 
   listSubtitle: {
-    color: '#E0F0E7',
+    color: '#F0FFF5',
     fontSize: 12,
     marginTop: 4,
   },
 
   countBadge: {
-    backgroundColor: 'rgba(222, 243, 231, 0.95)',
+    backgroundColor: 'rgba(255,255,255,0.85)',
     minWidth: 35,
     height: 35,
     paddingHorizontal: 8,
@@ -834,17 +841,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
+  // Translucent White Meal Record Cards
   recordCard: {
-    backgroundColor: 'rgba(235, 247, 239, 0.94)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
     padding: 16,
     borderRadius: 17,
     marginHorizontal: 18,
     marginBottom: 13,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.6)',
-    elevation: 3,
+    borderColor: 'rgba(255,255,255,0.85)',
+    elevation: 4,
     shadowColor: '#000',
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.12,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
   },
@@ -858,7 +866,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#DCEFE4',
+    backgroundColor: 'rgba(220,239,228,0.9)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -893,7 +901,7 @@ const styles = StyleSheet.create({
   },
 
   calorieBadge: {
-    backgroundColor: 'rgba(255, 244, 229, 0.95)',
+    backgroundColor: 'rgba(255,244,229,0.9)',
     paddingVertical: 9,
     paddingHorizontal: 11,
     borderRadius: 11,
@@ -915,7 +923,7 @@ const styles = StyleSheet.create({
 
   recordDivider: {
     height: 1,
-    backgroundColor: '#DCEAE1',
+    backgroundColor: 'rgba(22,118,94,0.16)',
     marginVertical: 13,
   },
 
@@ -945,13 +953,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
+  // Translucent White Empty Card
   emptyContainer: {
-    backgroundColor: 'rgba(235, 247, 239, 0.94)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
     borderRadius: 17,
     padding: 25,
     alignItems: 'center',
     marginHorizontal: 18,
     marginTop: 5,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.85)',
   },
 
   emptyEmoji: {
@@ -979,7 +990,7 @@ const styles = StyleSheet.create({
 
   footerText: {
     textAlign: 'center',
-    color: '#F0F8F3',
+    color: '#FFFFFF',
     fontSize: 11,
     marginTop: 15,
     marginBottom: 15,

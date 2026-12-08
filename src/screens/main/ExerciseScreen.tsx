@@ -59,7 +59,6 @@ export default function ExerciseScreen() {
 
   const today = getTodayDate();
 
-  // Load exercise records from Firestore
   const loadRecords = async () => {
     if (!user) {
       setRecords([]);
@@ -88,12 +87,10 @@ export default function ExerciseScreen() {
     loadRecords();
   }, [user?.uid]);
 
-  // Filter today's exercise records
   const todayRecords = records.filter(
     (record) => record.date === today,
   );
 
-  // Calculate total exercise duration
   const totalDuration = todayRecords.reduce(
     (total, record) => total + Number(record.durationMinutes || 0),
     0,
@@ -101,7 +98,6 @@ export default function ExerciseScreen() {
 
   const progress = Math.min(totalDuration / DAILY_GOAL, 1);
 
-  // Add or update exercise record
   const handleSave = async () => {
     if (!user) {
       Alert.alert('Login Required', 'Please log in again.');
@@ -174,14 +170,12 @@ export default function ExerciseScreen() {
     }
   };
 
-  // Select record for editing
   const handleEdit = (record: ExerciseRecord) => {
     setActivityName(record.activityName);
     setDuration(String(record.durationMinutes));
     setEditingId(record.id);
   };
 
-  // Delete exercise record
   const handleDelete = (recordId: string) => {
     Alert.alert(
       'Delete Exercise',
@@ -217,14 +211,12 @@ export default function ExerciseScreen() {
     );
   };
 
-  // Cancel editing
   const handleCancelEdit = () => {
     setEditingId(null);
     setDuration('');
     setActivityName('Walking');
   };
 
-  // Render exercise record
   const renderRecord = ({ item }: { item: ExerciseRecord }) => (
     <View style={styles.recordCard}>
       <View style={styles.recordIcon}>
@@ -265,17 +257,20 @@ export default function ExerciseScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Forest background image */}
+      {/* Forest Background Image */}
       <Image
         source={{
-          uri: 'https://i.pinimg.com/736x/f3/b5/99/f3b599a1281295627038c01660d8c5b6.jpg',
+          uri: 'https://i.pinimg.com/736x/3b/e4/2f/3be42f022e2665d82d955ee5b0855899.jpg',
         }}
-        style={StyleSheet.absoluteFill}
+        style={styles.backgroundImage}
         resizeMode="cover"
       />
 
-      {/* Background overlay */}
-      <View style={styles.backgroundOverlay} />
+      {/* Dark Overlay */}
+      <View
+        pointerEvents="none"
+        style={styles.backgroundOverlay}
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -396,7 +391,7 @@ export default function ExerciseScreen() {
           <TextInput
             style={styles.input}
             placeholder="e.g. 30"
-            placeholderTextColor="#82968C"
+            placeholderTextColor="#B2CFC0"
             keyboardType="numeric"
             value={duration}
             onChangeText={setDuration}
@@ -450,7 +445,7 @@ export default function ExerciseScreen() {
         {loading ? (
           <ActivityIndicator
             size="large"
-            color="#D8F5E5"
+            color="#C8F0DF"
             style={styles.loader}
           />
         ) : (
@@ -485,19 +480,26 @@ export default function ExerciseScreen() {
   );
 }
 
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#DCECE2',
+    backgroundColor: '#EAF4ED',
+  },
+
+  backgroundImage: {
+    ...StyleSheet.absoluteFill,
+    width: '100%',
+    height: '100%',
   },
 
   backgroundOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(9, 39, 25, 0.28)',
+    backgroundColor: 'rgba(35, 95, 55, 0.18)',
   },
 
   header: {
-    backgroundColor: 'rgba(20, 91, 65, 0.82)',
+    backgroundColor: 'rgba(20, 75, 59, 0.92)',
     paddingHorizontal: 22,
     paddingTop: 58,
     paddingBottom: 30,
@@ -509,9 +511,9 @@ const styles = StyleSheet.create({
   },
 
   headerSmall: {
-    color: '#D8F5E7',
+    color: '#B9E8D0',
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: 'bold',
     letterSpacing: 1.5,
   },
 
@@ -523,37 +525,39 @@ const styles = StyleSheet.create({
   },
 
   headerSubtitle: {
-    color: '#E4F5E9',
+    color: '#E0F1E7',
     fontSize: 13,
     marginTop: 6,
   },
 
   headerIcon: {
-    width: 62,
-    height: 62,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.90)',
+    width: 58,
+    height: 58,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   headerEmoji: {
-    fontSize: 34,
+    fontSize: 42,
   },
 
   progressCard: {
-    backgroundColor: 'rgba(221, 244, 230, 0.91)',
-    marginHorizontal: 18,
-    marginTop: 20,
+    backgroundColor: 'rgba(255,255,255,0.78)',
+    marginHorizontal: 20,
+    marginTop: 22,
     padding: 20,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.65)',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.10,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
+    borderColor: 'rgba(255,255,255,0.85)',
+    elevation: 6,
+    shadowColor: '#245343',
+    shadowOpacity: 0.13,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
   },
 
   progressTop: {
@@ -563,7 +567,7 @@ const styles = StyleSheet.create({
   },
 
   cardLabel: {
-    color: '#60796B',
+    color: '#52776A',
     fontSize: 11,
     fontWeight: 'bold',
     letterSpacing: 1,
@@ -572,17 +576,17 @@ const styles = StyleSheet.create({
   totalDuration: {
     fontSize: 38,
     fontWeight: 'bold',
-    color: '#167653',
+    color: '#168C70',
     marginTop: 8,
   },
 
   minutesText: {
     fontSize: 17,
-    color: '#167653',
+    color: '#168C70',
   },
 
   goalText: {
-    color: '#61796C',
+    color: '#52776A',
     fontSize: 13,
     marginTop: 4,
   },
@@ -591,26 +595,28 @@ const styles = StyleSheet.create({
     width: 78,
     height: 78,
     borderRadius: 39,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: 'rgba(22,140,112,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(22,140,112,0.25)',
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   progressPercentage: {
-    color: '#167653',
+    color: '#168C70',
     fontSize: 20,
     fontWeight: 'bold',
   },
 
   progressCaption: {
-    color: '#71847A',
+    color: '#52776A',
     fontSize: 9,
     marginTop: 2,
   },
 
   progressBackground: {
     height: 11,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: 'rgba(22,140,112,0.13)',
     borderRadius: 10,
     marginTop: 20,
     overflow: 'hidden',
@@ -623,25 +629,25 @@ const styles = StyleSheet.create({
   },
 
   progressMessage: {
-    color: '#167653',
+    color: '#168C70',
     fontSize: 12,
     fontWeight: '600',
     marginTop: 11,
   },
 
   inputCard: {
-    backgroundColor: 'rgba(246, 251, 247, 0.92)',
-    marginHorizontal: 18,
-    marginTop: 20,
+    backgroundColor: 'rgba(255,255,255,0.78)',
+    marginHorizontal: 20,
+    marginTop: 18,
     padding: 20,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.7)',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.09,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
+    borderColor: 'rgba(255,255,255,0.85)',
+    elevation: 6,
+    shadowColor: '#245343',
+    shadowOpacity: 0.13,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
   },
 
   formHeading: {
@@ -652,13 +658,13 @@ const styles = StyleSheet.create({
   },
 
   cardTitle: {
-    color: '#263B35',
+    color: '#203D35',
     fontSize: 19,
     fontWeight: 'bold',
   },
 
   formSubtitle: {
-    color: '#71877B',
+    color: '#668477',
     fontSize: 12,
     marginTop: 5,
   },
@@ -668,7 +674,7 @@ const styles = StyleSheet.create({
   },
 
   inputLabel: {
-    color: '#34483F',
+    color: '#245343',
     fontSize: 13,
     fontWeight: '700',
     marginBottom: 11,
@@ -686,9 +692,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 20,
-    backgroundColor: 'rgba(218, 238, 225, 0.85)',
+    backgroundColor: 'rgba(226,243,234,0.85)',
     borderWidth: 1,
-    borderColor: '#C8E1D0',
+    borderColor: 'rgba(22,140,112,0.20)',
   },
 
   selectedType: {
@@ -697,7 +703,7 @@ const styles = StyleSheet.create({
   },
 
   typeText: {
-    color: '#426B57',
+    color: '#245343',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -707,21 +713,23 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: 'rgba(226,243,234,0.75)',
     borderWidth: 1,
-    borderColor: '#CDE2D3',
+    borderColor: 'rgba(22,140,112,0.22)',
     borderRadius: 12,
     padding: 15,
     fontSize: 15,
-    color: '#263B35',
+    color: '#203D35',
   },
 
   addButton: {
-    backgroundColor: '#167653',
+    backgroundColor: '#168C70',
     padding: 16,
     borderRadius: 13,
     alignItems: 'center',
     marginTop: 18,
+    borderWidth: 1,
+    borderColor: '#168C70',
   },
 
   disabledButton: {
@@ -735,7 +743,7 @@ const styles = StyleSheet.create({
   },
 
   cancelText: {
-    color: '#D9534F',
+    color: '#B94B4B',
     textAlign: 'center',
     marginTop: 14,
     fontWeight: '600',
@@ -753,11 +761,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: '#203D35',
   },
 
   sectionSubtitle: {
-    color: '#E1F0E6',
+    color: '#52776A',
     fontSize: 12,
     marginTop: 4,
   },
@@ -766,37 +774,43 @@ const styles = StyleSheet.create({
     minWidth: 35,
     height: 35,
     borderRadius: 18,
-    backgroundColor: 'rgba(225, 245, 232, 0.94)',
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(22,140,112,0.20)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
 
   countText: {
-    color: '#167653',
+    color: '#168C70',
     fontWeight: 'bold',
   },
 
   recordCard: {
-    backgroundColor: 'rgba(239, 249, 241, 0.93)',
-    marginHorizontal: 18,
+    backgroundColor: 'rgba(255,255,255,0.78)',
+    marginHorizontal: 20,
     marginBottom: 12,
     padding: 15,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.85)',
     flexDirection: 'row',
     alignItems: 'center',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
+    elevation: 5,
+    shadowColor: '#245343',
+    shadowOpacity: 0.12,
+    shadowRadius: 7,
+    shadowOffset: { width: 0, height: 3 },
   },
 
   recordIcon: {
     width: 48,
     height: 48,
     borderRadius: 15,
-    backgroundColor: '#D8F0E0',
+    backgroundColor: 'rgba(22,140,112,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(22,140,112,0.18)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -813,19 +827,19 @@ const styles = StyleSheet.create({
   recordName: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#263B35',
+    color: '#203D35',
   },
 
   recordDuration: {
     fontSize: 13,
-    color: '#167653',
+    color: '#168C70',
     fontWeight: '600',
     marginTop: 4,
   },
 
   recordDate: {
     fontSize: 11,
-    color: '#788D80',
+    color: '#668477',
     marginTop: 4,
   },
 
@@ -842,7 +856,7 @@ const styles = StyleSheet.create({
   },
 
   deleteButton: {
-    backgroundColor: '#D9534F',
+    backgroundColor: '#B94B4B',
     paddingVertical: 9,
     paddingHorizontal: 10,
     borderRadius: 8,
@@ -855,10 +869,12 @@ const styles = StyleSheet.create({
   },
 
   emptyCard: {
-    backgroundColor: 'rgba(239, 249, 241, 0.93)',
-    marginHorizontal: 18,
+    backgroundColor: 'rgba(255,255,255,0.78)',
+    marginHorizontal: 20,
     padding: 25,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.85)',
     alignItems: 'center',
   },
 
@@ -868,13 +884,13 @@ const styles = StyleSheet.create({
   },
 
   emptyTitle: {
-    color: '#34483F',
+    color: '#203D35',
     fontSize: 16,
     fontWeight: 'bold',
   },
 
   emptyText: {
-    color: '#71877B',
+    color: '#52776A',
     textAlign: 'center',
     fontSize: 12,
     lineHeight: 19,
@@ -891,7 +907,7 @@ const styles = StyleSheet.create({
 
   footerText: {
     textAlign: 'center',
-    color: '#F0F8F2',
+    color: '#245343',
     fontSize: 11,
     marginTop: 15,
     marginBottom: 25,

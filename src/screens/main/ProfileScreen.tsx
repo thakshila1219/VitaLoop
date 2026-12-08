@@ -43,7 +43,6 @@ export default function ProfileScreen() {
 
       if (userSnapshot.exists()) {
         const userData = userSnapshot.data();
-
         setName(userData.name || '');
         setEditName(userData.name || '');
       }
@@ -130,7 +129,9 @@ export default function ProfileScreen() {
           style={StyleSheet.absoluteFill}
           resizeMode="cover"
         />
+
         <View style={styles.loadingOverlay} />
+
         <ActivityIndicator size="large" color="#168C70" />
         <Text style={styles.loadingText}>Loading profile...</Text>
       </View>
@@ -154,6 +155,7 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+        {/* Profile Header */}
         <View style={styles.header}>
           <Text style={styles.headerTag}>YOUR PERSONAL SPACE</Text>
 
@@ -182,13 +184,16 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {/* Personal Information Card */}
         <View style={styles.card}>
           <View style={styles.sectionHeading}>
             <Text style={styles.sectionEmoji}>👤</Text>
+
             <View>
               <Text style={styles.sectionTitle}>
                 Personal Information
               </Text>
+
               <Text style={styles.sectionSubtitle}>
                 Your account details
               </Text>
@@ -256,11 +261,14 @@ export default function ProfileScreen() {
           )}
         </View>
 
+        {/* Account Card */}
         <View style={styles.card}>
           <View style={styles.sectionHeading}>
             <Text style={styles.sectionEmoji}>⚙️</Text>
+
             <View>
               <Text style={styles.sectionTitle}>Account</Text>
+
               <Text style={styles.sectionSubtitle}>
                 Manage your account session
               </Text>
@@ -297,7 +305,7 @@ const styles = StyleSheet.create({
 
   backgroundOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(15, 45, 30, 0.38)',
+    backgroundColor: 'rgba(35, 95, 55, 0.18)',
   },
 
   content: {
@@ -305,7 +313,7 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    backgroundColor: 'rgba(20, 75, 55, 0.88)',
+    backgroundColor: 'rgba(20, 75, 59, 0.92)',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingTop: 55,
@@ -338,7 +346,7 @@ const styles = StyleSheet.create({
     width: 105,
     height: 105,
     borderRadius: 55,
-    backgroundColor: 'rgba(231, 247, 237, 0.95)',
+    backgroundColor: 'rgba(255,255,255,0.88)',
     borderWidth: 4,
     borderColor: 'rgba(255,255,255,0.85)',
     justifyContent: 'center',
@@ -384,13 +392,13 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: 'rgba(226, 243, 231, 0.91)',
+    backgroundColor: 'rgba(255,255,255,0.78)',
     marginHorizontal: 17,
     marginTop: 20,
     padding: 20,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.6)',
+    borderColor: 'rgba(255,255,255,0.75)',
     elevation: 4,
     shadowColor: '#173D2D',
     shadowOffset: { width: 0, height: 3 },
@@ -429,7 +437,7 @@ const styles = StyleSheet.create({
   },
 
   infoBox: {
-    backgroundColor: 'rgba(255,255,255,0.65)',
+    backgroundColor: 'rgba(226,243,234,0.75)',
     padding: 13,
     borderRadius: 11,
     marginTop: 7,
@@ -444,7 +452,7 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: 'rgba(226,243,234,0.75)',
     borderWidth: 1,
     borderColor: '#BBDCCB',
     borderRadius: 11,
@@ -486,7 +494,7 @@ const styles = StyleSheet.create({
   },
 
   logoutButton: {
-    backgroundColor: 'rgba(252, 232, 232, 0.9)',
+    backgroundColor: 'rgba(252,232,232,0.9)',
     padding: 15,
     borderRadius: 12,
     alignItems: 'center',
@@ -509,7 +517,7 @@ const styles = StyleSheet.create({
 
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    backgroundColor: 'rgba(35,95,55,0.18)',
   },
 
   loadingText: {
