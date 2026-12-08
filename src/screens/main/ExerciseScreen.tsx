@@ -11,6 +11,7 @@ import {
   Alert,
   ActivityIndicator,
   ScrollView,
+  Image,
 } from 'react-native';
 
 import { useAuth } from '../../context/AuthContext';
@@ -51,17 +52,14 @@ export default function ExerciseScreen() {
 
   const [activityName, setActivityName] = useState('Walking');
   const [duration, setDuration] = useState('');
-
   const [records, setRecords] = useState<ExerciseRecord[]>([]);
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const today = getTodayDate();
 
-  // Load exercise records
+  // Load exercise records from Firestore
   const loadRecords = async () => {
     if (!user) {
       setRecords([]);
@@ -90,12 +88,12 @@ export default function ExerciseScreen() {
     loadRecords();
   }, [user?.uid]);
 
-  // Today's records
+  // Filter today's exercise records
   const todayRecords = records.filter(
     (record) => record.date === today,
   );
 
-  // Calculate total duration
+  // Calculate total exercise duration
   const totalDuration = todayRecords.reduce(
     (total, record) => total + Number(record.durationMinutes || 0),
     0,
@@ -267,6 +265,18 @@ export default function ExerciseScreen() {
 
   return (
     <View style={styles.container}>
+      {/* Forest background image */}
+      <Image
+        source={{
+          uri: 'https://i.pinimg.com/736x/f3/b5/99/f3b599a1281295627038c01660d8c5b6.jpg',
+        }}
+        style={StyleSheet.absoluteFill}
+        resizeMode="cover"
+      />
+
+      {/* Background overlay */}
+      <View style={styles.backgroundOverlay} />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -386,7 +396,7 @@ export default function ExerciseScreen() {
           <TextInput
             style={styles.input}
             placeholder="e.g. 30"
-            placeholderTextColor="#9BAAA3"
+            placeholderTextColor="#82968C"
             keyboardType="numeric"
             value={duration}
             onChangeText={setDuration}
@@ -440,7 +450,7 @@ export default function ExerciseScreen() {
         {loading ? (
           <ActivityIndicator
             size="large"
-            color="#168C70"
+            color="#D8F5E5"
             style={styles.loader}
           />
         ) : (
@@ -478,11 +488,16 @@ export default function ExerciseScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F9F6',
+    backgroundColor: '#DCECE2',
+  },
+
+  backgroundOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(9, 39, 25, 0.28)',
   },
 
   header: {
-    backgroundColor: '#168C70',
+    backgroundColor: 'rgba(20, 91, 65, 0.82)',
     paddingHorizontal: 22,
     paddingTop: 58,
     paddingBottom: 30,
@@ -494,7 +509,7 @@ const styles = StyleSheet.create({
   },
 
   headerSmall: {
-    color: '#D4F2E7',
+    color: '#D8F5E7',
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1.5,
@@ -508,7 +523,7 @@ const styles = StyleSheet.create({
   },
 
   headerSubtitle: {
-    color: '#E1F5ED',
+    color: '#E4F5E9',
     fontSize: 13,
     marginTop: 6,
   },
@@ -517,7 +532,7 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.90)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -527,14 +542,16 @@ const styles = StyleSheet.create({
   },
 
   progressCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(221, 244, 230, 0.91)',
     marginHorizontal: 18,
     marginTop: 20,
     padding: 20,
     borderRadius: 20,
-    elevation: 3,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.65)',
+    elevation: 4,
     shadowColor: '#000',
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.10,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
   },
@@ -546,7 +563,7 @@ const styles = StyleSheet.create({
   },
 
   cardLabel: {
-    color: '#82938A',
+    color: '#60796B',
     fontSize: 11,
     fontWeight: 'bold',
     letterSpacing: 1,
@@ -555,17 +572,17 @@ const styles = StyleSheet.create({
   totalDuration: {
     fontSize: 38,
     fontWeight: 'bold',
-    color: '#168C70',
+    color: '#167653',
     marginTop: 8,
   },
 
   minutesText: {
     fontSize: 17,
-    color: '#168C70',
+    color: '#167653',
   },
 
   goalText: {
-    color: '#84928B',
+    color: '#61796C',
     fontSize: 13,
     marginTop: 4,
   },
@@ -574,13 +591,13 @@ const styles = StyleSheet.create({
     width: 78,
     height: 78,
     borderRadius: 39,
-    backgroundColor: '#E5F5EE',
+    backgroundColor: 'rgba(255,255,255,0.85)',
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   progressPercentage: {
-    color: '#168C70',
+    color: '#167653',
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -593,7 +610,7 @@ const styles = StyleSheet.create({
 
   progressBackground: {
     height: 11,
-    backgroundColor: '#E6F0EA',
+    backgroundColor: 'rgba(255,255,255,0.85)',
     borderRadius: 10,
     marginTop: 20,
     overflow: 'hidden',
@@ -606,21 +623,23 @@ const styles = StyleSheet.create({
   },
 
   progressMessage: {
-    color: '#168C70',
+    color: '#167653',
     fontSize: 12,
     fontWeight: '600',
     marginTop: 11,
   },
 
   inputCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(246, 251, 247, 0.92)',
     marginHorizontal: 18,
     marginTop: 20,
     padding: 20,
     borderRadius: 20,
-    elevation: 3,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.7)',
+    elevation: 4,
     shadowColor: '#000',
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.09,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
   },
@@ -639,7 +658,7 @@ const styles = StyleSheet.create({
   },
 
   formSubtitle: {
-    color: '#8A9991',
+    color: '#71877B',
     fontSize: 12,
     marginTop: 5,
   },
@@ -667,9 +686,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 20,
-    backgroundColor: '#F0F6F2',
+    backgroundColor: 'rgba(218, 238, 225, 0.85)',
     borderWidth: 1,
-    borderColor: '#DFEBE3',
+    borderColor: '#C8E1D0',
   },
 
   selectedType: {
@@ -678,7 +697,7 @@ const styles = StyleSheet.create({
   },
 
   typeText: {
-    color: '#557166',
+    color: '#426B57',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -688,9 +707,9 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: '#F5F9F6',
+    backgroundColor: 'rgba(255,255,255,0.85)',
     borderWidth: 1,
-    borderColor: '#DFEAE2',
+    borderColor: '#CDE2D3',
     borderRadius: 12,
     padding: 15,
     fontSize: 15,
@@ -698,7 +717,7 @@ const styles = StyleSheet.create({
   },
 
   addButton: {
-    backgroundColor: '#168C70',
+    backgroundColor: '#167653',
     padding: 16,
     borderRadius: 13,
     alignItems: 'center',
@@ -734,11 +753,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#263B35',
+    color: '#FFFFFF',
   },
 
   sectionSubtitle: {
-    color: '#89978F',
+    color: '#E1F0E6',
     fontSize: 12,
     marginTop: 4,
   },
@@ -747,28 +766,28 @@ const styles = StyleSheet.create({
     minWidth: 35,
     height: 35,
     borderRadius: 18,
-    backgroundColor: '#DDF2E8',
+    backgroundColor: 'rgba(225, 245, 232, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
 
   countText: {
-    color: '#168C70',
+    color: '#167653',
     fontWeight: 'bold',
   },
 
   recordCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(239, 249, 241, 0.93)',
     marginHorizontal: 18,
     marginBottom: 12,
     padding: 15,
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    elevation: 2,
+    elevation: 3,
     shadowColor: '#000',
-    shadowOpacity: 0.04,
+    shadowOpacity: 0.08,
     shadowRadius: 5,
     shadowOffset: { width: 0, height: 2 },
   },
@@ -777,7 +796,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 15,
-    backgroundColor: '#E5F5EE',
+    backgroundColor: '#D8F0E0',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -799,14 +818,14 @@ const styles = StyleSheet.create({
 
   recordDuration: {
     fontSize: 13,
-    color: '#168C70',
+    color: '#167653',
     fontWeight: '600',
     marginTop: 4,
   },
 
   recordDate: {
     fontSize: 11,
-    color: '#96A29B',
+    color: '#788D80',
     marginTop: 4,
   },
 
@@ -836,7 +855,7 @@ const styles = StyleSheet.create({
   },
 
   emptyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(239, 249, 241, 0.93)',
     marginHorizontal: 18,
     padding: 25,
     borderRadius: 16,
@@ -855,7 +874,7 @@ const styles = StyleSheet.create({
   },
 
   emptyText: {
-    color: '#89978F',
+    color: '#71877B',
     textAlign: 'center',
     fontSize: 12,
     lineHeight: 19,
@@ -872,7 +891,7 @@ const styles = StyleSheet.create({
 
   footerText: {
     textAlign: 'center',
-    color: '#96A29B',
+    color: '#F0F8F2',
     fontSize: 11,
     marginTop: 15,
     marginBottom: 25,

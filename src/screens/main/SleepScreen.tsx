@@ -10,10 +10,10 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 
 import { useFocusEffect } from '@react-navigation/native';
-
 import { useAuth } from '../../context/AuthContext';
 
 import {
@@ -35,13 +35,11 @@ export default function SleepScreen() {
   const [date, setDate] = useState(getTodayDate());
 
   const [editingId, setEditingId] = useState<string | null>(null);
-
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   function getTodayDate() {
     const now = new Date();
-
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
@@ -58,7 +56,6 @@ export default function SleepScreen() {
 
     try {
       setLoading(true);
-
       const data = await getSleepRecords(user.uid);
       setRecords(data);
     } catch (error) {
@@ -94,6 +91,11 @@ export default function SleepScreen() {
   const progress = Math.min(
     todayTotalMinutes / (DAILY_GOAL * 60),
     1,
+  );
+
+  const remainingMinutes = Math.max(
+    DAILY_GOAL * 60 - todayTotalMinutes,
+    0,
   );
 
   // Reset form
@@ -204,9 +206,7 @@ export default function SleepScreen() {
           onPress: async () => {
             try {
               await deleteSleepRecord(recordId);
-
               await loadRecords();
-
               Alert.alert('Success', 'Sleep record deleted.');
             } catch (error) {
               console.error('Sleep delete error:', error);
@@ -258,229 +258,256 @@ export default function SleepScreen() {
   );
 
   return (
-    <FlatList
-      style={styles.container}
-      data={records}
-      keyExtractor={(item) => item.id}
-      renderItem={renderRecord}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
+    <View style={styles.container}>
+      {/* Night Background Image */}
+      <Image
+        source={{
+          uri: 'https://i.pinimg.com/736x/6f/ab/68/6fab68ab17ba6723a47025db632f7d36.jpg',
+        }}
+        style={StyleSheet.absoluteFill}
+        resizeMode="cover"
+      />
 
-      ListHeaderComponent={
-        <View>
-          {/* Header */}
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.headerSmall}>
-                REST & RECOVERY
-              </Text>
+      {/* Background Overlay */}
+      <View style={styles.backgroundOverlay} />
 
-              <Text style={styles.headerTitle}>
-                Sleep Tracker
-              </Text>
+      <FlatList
+        style={styles.list}
+        data={records}
+        keyExtractor={(item) => item.id}
+        renderItem={renderRecord}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
 
-              <Text style={styles.headerSubtitle}>
-                Better sleep, healthier life.
-              </Text>
-            </View>
-
-            <View style={styles.headerIcon}>
-              <Text style={styles.headerEmoji}>🌙</Text>
-            </View>
-          </View>
-
-          {/* Sleep Summary */}
-          <View style={styles.summaryCard}>
-            <View style={styles.summaryTop}>
+        ListHeaderComponent={
+          <View>
+            {/* Header */}
+            <View style={styles.header}>
               <View>
-                <Text style={styles.summaryLabel}>
-                  TODAY'S SLEEP
+                <Text style={styles.headerSmall}>
+                  REST & RECOVERY
                 </Text>
 
-                <Text style={styles.summaryValue}>
-                  {todayHours}h {todayMinutes}m
+                <Text style={styles.headerTitle}>
+                  Sleep Tracker
                 </Text>
 
-                <Text style={styles.goalText}>
-                  Daily Goal: 8 hours
+                <Text style={styles.headerSubtitle}>
+                  Better sleep, healthier life.
                 </Text>
               </View>
 
-              <View style={styles.progressCircle}>
-                <Text style={styles.progressPercentage}>
-                  {Math.round(progress * 100)}%
-                </Text>
-
-                <Text style={styles.progressCaption}>
-                  Completed
-                </Text>
+              <View style={styles.headerIcon}>
+                <Text style={styles.headerEmoji}>🌙</Text>
               </View>
             </View>
 
-            <View style={styles.progressBackground}>
-              <View
-                style={[
-                  styles.progressFill,
-                  { width: `${progress * 100}%` },
-                ]}
+            {/* Sleep Summary */}
+            <View style={styles.summaryCard}>
+              <View style={styles.summaryTop}>
+                <View>
+                  <Text style={styles.summaryLabel}>
+                    TODAY'S SLEEP
+                  </Text>
+
+                  <Text style={styles.summaryValue}>
+                    {todayHours}h {todayMinutes}m
+                  </Text>
+
+                  <Text style={styles.goalText}>
+                    Daily Goal: 8 hours
+                  </Text>
+                </View>
+
+                <View style={styles.progressCircle}>
+                  <Text style={styles.progressPercentage}>
+                    {Math.round(progress * 100)}%
+                  </Text>
+
+                  <Text style={styles.progressCaption}>
+                    Completed
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.progressBackground}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    { width: `${progress * 100}%` },
+                  ]}
+                />
+              </View>
+
+              <Text style={styles.progressMessage}>
+                {progress >= 1
+                  ? 'Great! You reached your sleep goal.'
+                  : `${Math.floor(remainingMinutes / 60)}h ${remainingMinutes % 60}m more to reach your goal`}
+              </Text>
+            </View>
+
+            {/* Add Sleep Form */}
+            <View style={styles.formCard}>
+              <View style={styles.formHeading}>
+                <View>
+                  <Text style={styles.formTitle}>
+                    {editingId
+                      ? 'Edit Sleep Record'
+                      : 'Add Sleep Record'}
+                  </Text>
+
+                  <Text style={styles.formSubtitle}>
+                    Record your sleeping hours
+                  </Text>
+                </View>
+
+                <Text style={styles.formEmoji}>🛌</Text>
+              </View>
+
+              <Text style={styles.label}>
+                Sleep Hours
+              </Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Enter hours"
+                placeholderTextColor="#82968B"
+                keyboardType="number-pad"
+                value={hours}
+                onChangeText={setHours}
               />
+
+              <Text style={styles.label}>
+                Sleep Minutes
+              </Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Enter minutes (0 - 59)"
+                placeholderTextColor="#82968B"
+                keyboardType="number-pad"
+                value={minutes}
+                onChangeText={setMinutes}
+              />
+
+              <Text style={styles.label}>
+                Sleep Date (YYYY-MM-DD)
+              </Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="2026-12-08"
+                placeholderTextColor="#82968B"
+                value={date}
+                onChangeText={setDate}
+              />
+
+              <TouchableOpacity
+                style={[
+                  styles.saveButton,
+                  saving && styles.disabledButton,
+                ]}
+                onPress={handleSave}
+                disabled={saving}
+              >
+                {saving ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.saveButtonText}>
+                    {editingId
+                      ? 'Update Record'
+                      : '+ Add Sleep Record'}
+                  </Text>
+                )}
+              </TouchableOpacity>
+
+              {editingId && (
+                <TouchableOpacity
+                  style={styles.cancelButton}
+                  onPress={resetForm}
+                >
+                  <Text style={styles.cancelText}>
+                    Cancel Editing
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
 
-            <Text style={styles.progressMessage}>
-              {progress >= 1
-                ? 'Great! You reached your sleep goal.'
-                : `${Math.floor((DAILY_GOAL * 60 - todayTotalMinutes) / 60)}h ${(DAILY_GOAL * 60 - todayTotalMinutes) % 60}m more to reach your goal`}
-            </Text>
-          </View>
-
-          {/* Add Sleep Form */}
-          <View style={styles.formCard}>
-            <View style={styles.formHeading}>
+            {/* History Heading */}
+            <View style={styles.historyHeading}>
               <View>
-                <Text style={styles.formTitle}>
-                  {editingId
-                    ? 'Edit Sleep Record'
-                    : 'Add Sleep Record'}
+                <Text style={styles.listTitle}>
+                  Sleep History
                 </Text>
 
-                <Text style={styles.formSubtitle}>
-                  Record your sleeping hours
+                <Text style={styles.historySubtitle}>
+                  Your recorded sleeping hours
                 </Text>
               </View>
 
-              <Text style={styles.formEmoji}>🛌</Text>
+              <View style={styles.countBadge}>
+                <Text style={styles.countText}>
+                  {records.length}
+                </Text>
+              </View>
             </View>
 
-            <Text style={styles.label}>
-              Sleep Hours
-            </Text>
-
-            <TextInput
-              style={styles.input}
-              placeholder="Enter hours"
-              placeholderTextColor="#9BAAA3"
-              keyboardType="number-pad"
-              value={hours}
-              onChangeText={setHours}
-            />
-
-            <Text style={styles.label}>
-              Sleep Minutes
-            </Text>
-
-            <TextInput
-              style={styles.input}
-              placeholder="Enter minutes (0 - 59)"
-              placeholderTextColor="#9BAAA3"
-              keyboardType="number-pad"
-              value={minutes}
-              onChangeText={setMinutes}
-            />
-
-            <Text style={styles.label}>
-              Sleep Date (YYYY-MM-DD)
-            </Text>
-
-            <TextInput
-              style={styles.input}
-              placeholder="2026-12-08"
-              placeholderTextColor="#9BAAA3"
-              value={date}
-              onChangeText={setDate}
-            />
-
-            <TouchableOpacity
-              style={[
-                styles.saveButton,
-                saving && styles.disabledButton,
-              ]}
-              onPress={handleSave}
-              disabled={saving}
-            >
-              {saving ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.saveButtonText}>
-                  {editingId
-                    ? 'Update Record'
-                    : '+ Add Sleep Record'}
-                </Text>
-              )}
-            </TouchableOpacity>
-
-            {editingId && (
-              <TouchableOpacity
-                style={styles.cancelButton}
-                onPress={resetForm}
-              >
-                <Text style={styles.cancelText}>
-                  Cancel Editing
-                </Text>
-              </TouchableOpacity>
+            {loading && (
+              <ActivityIndicator
+                size="large"
+                color="#FFFFFF"
+                style={styles.loader}
+              />
             )}
           </View>
+        }
 
-          {/* History Heading */}
-          <View style={styles.historyHeading}>
-            <View>
-              <Text style={styles.listTitle}>
-                Sleep History
+        ListEmptyComponent={
+          loading ? undefined : (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyEmoji}>😴</Text>
+
+              <Text style={styles.emptyTitle}>
+                No Sleep Records Yet
               </Text>
 
-              <Text style={styles.historySubtitle}>
-                Your recorded sleeping hours
-              </Text>
-            </View>
-
-            <View style={styles.countBadge}>
-              <Text style={styles.countText}>
-                {records.length}
+              <Text style={styles.emptyText}>
+                Add your first sleep record and start
+                tracking your sleeping routine!
               </Text>
             </View>
-          </View>
+          )
+        }
 
-          {loading && (
-            <ActivityIndicator
-              size="large"
-              color="#168C70"
-              style={styles.loader}
-            />
-          )}
-        </View>
-      }
+        contentContainerStyle={styles.content}
 
-      ListEmptyComponent={
-        loading ? undefined : (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyEmoji}>😴</Text>
-
-            <Text style={styles.emptyTitle}>
-              No Sleep Records Yet
-            </Text>
-
-            <Text style={styles.emptyText}>
-              Add your first sleep record and start
-              tracking your sleeping routine!
-            </Text>
-          </View>
-        )
-      }
-
-      contentContainerStyle={styles.content}
-
-      ListFooterComponent={
-        <Text style={styles.footerText}>
-          Good sleep is the foundation of good health.
-        </Text>
-      }
-    />
+        ListFooterComponent={
+          <Text style={styles.footerText}>
+            Good sleep is the foundation of good health.
+          </Text>
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F9F6',
+    backgroundColor: '#14251F',
+  },
+
+  backgroundOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(13, 35, 29, 0.35)',
+  },
+
+  list: {
+    flex: 1,
   },
 
   content: {
@@ -488,7 +515,7 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    backgroundColor: '#168C70',
+    backgroundColor: 'rgba(18, 75, 59, 0.88)',
     paddingHorizontal: 22,
     paddingTop: 58,
     paddingBottom: 30,
@@ -523,7 +550,7 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(231, 247, 239, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -533,16 +560,18 @@ const styles = StyleSheet.create({
   },
 
   summaryCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(225, 243, 234, 0.91)',
     marginHorizontal: 18,
     marginTop: 20,
     padding: 20,
-    borderRadius: 20,
-    elevation: 3,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.55)',
+    elevation: 5,
     shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 9,
+    shadowOffset: { width: 0, height: 4 },
   },
 
   summaryTop: {
@@ -552,7 +581,7 @@ const styles = StyleSheet.create({
   },
 
   summaryLabel: {
-    color: '#82938A',
+    color: '#60796C',
     fontSize: 11,
     fontWeight: 'bold',
     letterSpacing: 1,
@@ -561,12 +590,12 @@ const styles = StyleSheet.create({
   summaryValue: {
     fontSize: 31,
     fontWeight: 'bold',
-    color: '#168C70',
+    color: '#16765E',
     marginTop: 9,
   },
 
   goalText: {
-    color: '#84928B',
+    color: '#71877A',
     fontSize: 13,
     marginTop: 5,
   },
@@ -575,9 +604,11 @@ const styles = StyleSheet.create({
     width: 78,
     height: 78,
     borderRadius: 39,
-    backgroundColor: '#E5F5EE',
+    backgroundColor: 'rgba(255,255,255,0.85)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#B8E2CE',
   },
 
   progressPercentage: {
@@ -594,7 +625,7 @@ const styles = StyleSheet.create({
 
   progressBackground: {
     height: 11,
-    backgroundColor: '#E6F0EA',
+    backgroundColor: 'rgba(255,255,255,0.85)',
     borderRadius: 10,
     marginTop: 20,
     overflow: 'hidden',
@@ -607,23 +638,25 @@ const styles = StyleSheet.create({
   },
 
   progressMessage: {
-    color: '#168C70',
+    color: '#16765E',
     fontSize: 12,
     fontWeight: '600',
     marginTop: 11,
   },
 
   formCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(248, 253, 249, 0.91)',
     marginHorizontal: 18,
     marginTop: 20,
     padding: 20,
-    borderRadius: 20,
-    elevation: 3,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.65)',
+    elevation: 5,
     shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 9,
+    shadowOffset: { width: 0, height: 4 },
   },
 
   formHeading: {
@@ -640,7 +673,7 @@ const styles = StyleSheet.create({
   },
 
   formSubtitle: {
-    color: '#8A9991',
+    color: '#71877A',
     fontSize: 12,
     marginTop: 5,
   },
@@ -658,9 +691,9 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    backgroundColor: '#F5F9F6',
+    backgroundColor: 'rgba(226, 243, 234, 0.75)',
     borderWidth: 1,
-    borderColor: '#DFEAE2',
+    borderColor: '#C9E2D4',
     borderRadius: 12,
     padding: 15,
     fontSize: 15,
@@ -673,6 +706,7 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: 'center',
     marginTop: 20,
+    elevation: 3,
   },
 
   disabledButton: {
@@ -707,11 +741,11 @@ const styles = StyleSheet.create({
   listTitle: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#263B35',
+    color: '#FFFFFF',
   },
 
   historySubtitle: {
-    color: '#89978F',
+    color: '#E0F0E7',
     fontSize: 12,
     marginTop: 4,
   },
@@ -720,7 +754,7 @@ const styles = StyleSheet.create({
     minWidth: 35,
     height: 35,
     borderRadius: 18,
-    backgroundColor: '#DDF2E8',
+    backgroundColor: 'rgba(225, 243, 234, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
@@ -732,25 +766,27 @@ const styles = StyleSheet.create({
   },
 
   recordCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(235, 247, 239, 0.93)',
     marginHorizontal: 18,
     marginBottom: 12,
     padding: 15,
-    borderRadius: 16,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.55)',
     flexDirection: 'row',
     alignItems: 'center',
-    elevation: 2,
+    elevation: 3,
     shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.10,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
   },
 
   recordIcon: {
     width: 48,
     height: 48,
     borderRadius: 15,
-    backgroundColor: '#E5F5EE',
+    backgroundColor: '#D5EEE1',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -777,7 +813,7 @@ const styles = StyleSheet.create({
   },
 
   recordDate: {
-    color: '#96A29B',
+    color: '#71877A',
     marginTop: 4,
     fontSize: 11,
   },
@@ -808,10 +844,10 @@ const styles = StyleSheet.create({
   },
 
   emptyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(235, 247, 239, 0.93)',
     marginHorizontal: 18,
     padding: 25,
-    borderRadius: 16,
+    borderRadius: 17,
     alignItems: 'center',
   },
 
@@ -827,7 +863,7 @@ const styles = StyleSheet.create({
   },
 
   emptyText: {
-    color: '#89978F',
+    color: '#71877A',
     textAlign: 'center',
     fontSize: 12,
     lineHeight: 19,
@@ -840,7 +876,7 @@ const styles = StyleSheet.create({
 
   footerText: {
     textAlign: 'center',
-    color: '#96A29B',
+    color: '#F0F8F3',
     fontSize: 11,
     marginTop: 15,
     marginBottom: 15,

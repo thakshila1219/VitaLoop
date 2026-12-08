@@ -1,15 +1,19 @@
 
 import React, { useCallback, useState } from 'react';
+
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  Image,
 } from 'react-native';
+
 import { useFocusEffect } from '@react-navigation/native';
 
 import { useAuth } from '../../context/AuthContext';
+
 import { getWaterRecords } from '../../services/waterService';
 import { getExerciseRecords } from '../../services/exerciseService';
 import { getSleepRecords } from '../../services/sleepService';
@@ -30,6 +34,7 @@ export default function DashboardScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Get today's date
   const getTodayDate = () => {
     const now = new Date();
     const year = now.getFullYear();
@@ -47,6 +52,7 @@ export default function DashboardScreen() {
     day: 'numeric',
   });
 
+  // Load dashboard data from Firebase
   const loadDashboardData = useCallback(async () => {
     if (!user?.uid) {
       setLoading(false);
@@ -113,18 +119,21 @@ export default function DashboardScreen() {
     }
   }, [user?.uid, today]);
 
+  // Refresh data whenever Dashboard is focused
   useFocusEffect(
     useCallback(() => {
       loadDashboardData();
     }, [loadDashboardData]),
   );
 
+  // Calculate progress
   const waterProgress = Math.min(waterTotal / WATER_GOAL, 1);
   const exerciseProgress = Math.min(exerciseTotal / EXERCISE_GOAL, 1);
   const sleepProgress = Math.min(sleepTotal / SLEEP_GOAL, 1);
 
   const userName = user?.email?.split('@')[0] || 'User';
 
+  // Reusable progress card
   const renderProgressCard = (
     icon: string,
     title: string,
@@ -144,6 +153,7 @@ export default function DashboardScreen() {
       </View>
 
       <Text style={styles.cardTitle}>{title}</Text>
+
       <Text style={styles.cardValue}>{value}</Text>
 
       <View style={styles.progressBackground}>
@@ -155,150 +165,207 @@ export default function DashboardScreen() {
         />
       </View>
 
-      <Text style={styles.cardDescription}>{description}</Text>
+      <Text style={styles.cardDescription}>
+        {description}
+      </Text>
     </View>
   );
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Welcome Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <View>
-            <Text style={styles.greeting}>WELCOME BACK</Text>
-            <Text style={styles.name}>Hello, {userName} 👋</Text>
-            <Text style={styles.date}>{formattedDate}</Text>
+    <View style={styles.screenRoot}>
+
+      {/* Dashboard Background Image */}
+      <Image
+        source={{
+          uri: 'https://i.pinimg.com/736x/fd/67/af/fd67afd9d4bfa3f2402c5a335d8662a6.jpg',
+        }}
+        style={StyleSheet.absoluteFill}
+        resizeMode="cover"
+      />
+
+      {/* Light Background Overlay */}
+      <View style={styles.backgroundOverlay} />
+
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+
+        {/* Welcome Header */}
+        <View style={styles.header}>
+          <View style={styles.headerTop}>
+            <View style={styles.welcomeTextContainer}>
+              <Text style={styles.greeting}>
+                WELCOME BACK
+              </Text>
+
+              <Text style={styles.name}>
+                Hello, {userName} 👋
+              </Text>
+
+              <Text style={styles.date}>
+                {formattedDate}
+              </Text>
+            </View>
+
+            <View style={styles.profileCircle}>
+              <Text style={styles.profileInitial}>
+                {userName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
           </View>
 
-          <View style={styles.profileCircle}>
-            <Text style={styles.profileInitial}>
-              {userName.charAt(0).toUpperCase()}
+          <View style={styles.headerMessage}>
+            <Text style={styles.headerMessageTitle}>
+              Take care of yourself! 🌿
+            </Text>
+
+            <Text style={styles.headerMessageText}>
+              Small healthy habits create a better life.
             </Text>
           </View>
         </View>
 
-        <View style={styles.headerMessage}>
-          <Text style={styles.headerMessageTitle}>
-            Take care of yourself!
-          </Text>
-          <Text style={styles.headerMessageText}>
-            Small healthy habits create a better life.
-          </Text>
-        </View>
-      </View>
+        {/* Today's Summary Heading */}
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTitle}>
+              Today's Overview
+            </Text>
 
-      {/* Today's Summary */}
-      <View style={styles.sectionHeader}>
-        <View>
-          <Text style={styles.sectionTitle}>Today's Overview</Text>
-          <Text style={styles.sectionSubtitle}>
-            Your wellness activities at a glance
-          </Text>
+            <Text style={styles.sectionSubtitle}>
+              Your wellness activities at a glance
+            </Text>
+          </View>
+
+          <Text style={styles.todayBadge}>TODAY</Text>
         </View>
 
-        <Text style={styles.todayBadge}>TODAY</Text>
-      </View>
+        {/* Dashboard Data */}
+        {loading ? (
+          <ActivityIndicator
+            size="large"
+            color="#168C70"
+            style={styles.loader}
+          />
+        ) : (
+          <>
+            {error ? (
+              <Text style={styles.errorText}>
+                {error}
+              </Text>
+            ) : (
+              <>
+                {/* Progress Cards */}
+                <View style={styles.cardsContainer}>
+                  {renderProgressCard(
+                    '💧',
+                    'Water Intake',
+                    `${waterTotal.toLocaleString()} / 2,000 ml`,
+                    waterProgress,
+                    'Stay hydrated throughout the day',
+                  )}
 
-      {loading ? (
-        <ActivityIndicator
-          size="large"
-          color="#168C70"
-          style={styles.loader}
-        />
-      ) : (
-        <>
-          {error ? (
-            <Text style={styles.errorText}>{error}</Text>
-          ) : (
-            <>
-              <View style={styles.cardsContainer}>
-                {renderProgressCard(
-                  '💧',
-                  'Water Intake',
-                  `${waterTotal.toLocaleString()} / 2,000 ml`,
-                  waterProgress,
-                  'Stay hydrated throughout the day',
-                )}
+                  {renderProgressCard(
+                    '🏃',
+                    'Exercise',
+                    `${exerciseTotal} / 60 min`,
+                    exerciseProgress,
+                    'Keep your body active',
+                  )}
 
-                {renderProgressCard(
-                  '🏃',
-                  'Exercise',
-                  `${exerciseTotal} / 60 min`,
-                  exerciseProgress,
-                  'Keep your body active',
-                )}
-
-                {renderProgressCard(
-                  '😴',
-                  'Sleep',
-                  `${Math.floor(sleepTotal / 60)}h ${sleepTotal % 60}m / 8h`,
-                  sleepProgress,
-                  'Get enough rest every night',
-                )}
-              </View>
-
-              {/* Meals Summary */}
-              <View style={styles.mealCard}>
-                <View style={styles.mealTopRow}>
-                  <View>
-                    <Text style={styles.mealTitle}>Nutrition Summary</Text>
-                    <Text style={styles.mealSubtitle}>
-                      Your meals today
-                    </Text>
-                  </View>
-
-                  <View style={styles.mealIconContainer}>
-                    <Text style={styles.mealIcon}>🍎</Text>
-                  </View>
+                  {renderProgressCard(
+                    '😴',
+                    'Sleep',
+                    `${Math.floor(sleepTotal / 60)}h ${sleepTotal % 60}m / 8h`,
+                    sleepProgress,
+                    'Get enough rest every night',
+                  )}
                 </View>
 
-                <View style={styles.mealDivider} />
+                {/* Nutrition Summary */}
+                <View style={styles.mealCard}>
+                  <View style={styles.mealTopRow}>
+                    <View>
+                      <Text style={styles.mealTitle}>
+                        Nutrition Summary
+                      </Text>
 
-                <View style={styles.mealStats}>
-                  <View>
-                    <Text style={styles.mealStatValue}>{mealCount}</Text>
-                    <Text style={styles.mealStatLabel}>Meals logged</Text>
+                      <Text style={styles.mealSubtitle}>
+                        Your meals today
+                      </Text>
+                    </View>
+
+                    <View style={styles.mealIconContainer}>
+                      <Text style={styles.mealIcon}>
+                        🍎
+                      </Text>
+                    </View>
                   </View>
 
-                  <View style={styles.mealVerticalDivider} />
+                  <View style={styles.mealDivider} />
 
-                  <View>
-                    <Text style={styles.calorieValue}>
-                      {mealCalories.toLocaleString()}
-                    </Text>
-                    <Text style={styles.mealStatLabel}>
-                      Calories (kcal)
-                    </Text>
+                  <View style={styles.mealStats}>
+                    <View>
+                      <Text style={styles.mealStatValue}>
+                        {mealCount}
+                      </Text>
+
+                      <Text style={styles.mealStatLabel}>
+                        Meals logged
+                      </Text>
+                    </View>
+
+                    <View style={styles.mealVerticalDivider} />
+
+                    <View>
+                      <Text style={styles.calorieValue}>
+                        {mealCalories.toLocaleString()}
+                      </Text>
+
+                      <Text style={styles.mealStatLabel}>
+                        Calories (kcal)
+                      </Text>
+                    </View>
                   </View>
                 </View>
-              </View>
-            </>
-          )}
-        </>
-      )}
+              </>
+            )}
+          </>
+        )}
 
-      {/* Footer */}
-      <View style={styles.footer}>
-        <Text style={styles.footerIcon}>🌿</Text>
-        <Text style={styles.footerText}>
-          Your health is your greatest wealth.
-        </Text>
-        <Text style={styles.footerSubText}>
-          Keep moving towards a healthier you!
-        </Text>
-      </View>
-    </ScrollView>
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Text style={styles.footerIcon}>🌿</Text>
+
+          <Text style={styles.footerText}>
+            Your health is your greatest wealth.
+          </Text>
+
+          <Text style={styles.footerSubText}>
+            Keep moving towards a healthier you!
+          </Text>
+        </View>
+
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screenRoot: {
+    flex: 1,
+    backgroundColor: '#EAF4EC',
+  },
+
+ backgroundOverlay: {
+  ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(9, 39, 25, 0.28)',
+},
   container: {
     flex: 1,
-    backgroundColor: '#F4F8F6',
+    backgroundColor: 'transparent',
   },
 
   content: {
@@ -306,18 +373,27 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    backgroundColor: '#168C70',
+    backgroundColor: 'rgba(7, 65, 46, 0.96)',
     paddingHorizontal: 22,
     paddingTop: 55,
     paddingBottom: 25,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    elevation: 7,
+    shadowColor: '#173D32',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
   },
 
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+
+  welcomeTextContainer: {
+    flex: 1,
   },
 
   greeting: {
@@ -341,12 +417,15 @@ const styles = StyleSheet.create({
   },
 
   profileCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
     backgroundColor: '#D9F5EA',
     justifyContent: 'center',
     alignItems: 'center',
+    marginLeft: 12,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
 
   profileInitial: {
@@ -356,9 +435,11 @@ const styles = StyleSheet.create({
   },
 
   headerMessage: {
-    backgroundColor: 'rgba(255,255,255,0.13)',
-    borderRadius: 16,
-    padding: 15,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+    borderRadius: 18,
+    padding: 16,
     marginTop: 25,
   },
 
@@ -371,7 +452,7 @@ const styles = StyleSheet.create({
   headerMessageText: {
     color: '#D9F5EA',
     fontSize: 12,
-    marginTop: 5,
+    marginTop: 6,
   },
 
   sectionHeader: {
@@ -379,19 +460,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginHorizontal: 20,
-    marginTop: 25,
+    marginTop: 27,
     marginBottom: 17,
   },
 
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: 'bold',
     color: '#203D35',
   },
 
   sectionSubtitle: {
     fontSize: 12,
-    color: '#82928B',
+    color: '#71857B',
     marginTop: 5,
   },
 
@@ -400,8 +481,8 @@ const styles = StyleSheet.create({
     color: '#168C70',
     fontSize: 10,
     fontWeight: 'bold',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
     borderRadius: 20,
     overflow: 'hidden',
   },
@@ -411,15 +492,17 @@ const styles = StyleSheet.create({
   },
 
   progressCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    padding: 18,
-    marginBottom: 14,
-    elevation: 2,
+    backgroundColor: 'rgba(238, 248, 239, 0.85)',
+    borderRadius: 20,
+    padding: 19,
+    marginBottom: 15,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.9)',
+    elevation: 4,
     shadowColor: '#173D32',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
-    shadowRadius: 7,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.09,
+    shadowRadius: 9,
   },
 
   cardTopRow: {
@@ -429,22 +512,27 @@ const styles = StyleSheet.create({
   },
 
   iconContainer: {
-    width: 45,
-    height: 45,
-    borderRadius: 14,
+    width: 47,
+    height: 47,
+    borderRadius: 15,
     backgroundColor: '#EAF6F0',
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   cardIcon: {
-    fontSize: 23,
+    fontSize: 24,
   },
 
   percentage: {
     color: '#168C70',
     fontSize: 14,
     fontWeight: 'bold',
+    backgroundColor: '#E8F5ED',
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 15,
+    overflow: 'hidden',
   },
 
   cardTitle: {
@@ -462,7 +550,7 @@ const styles = StyleSheet.create({
   },
 
   progressBackground: {
-    height: 8,
+    height: 9,
     backgroundColor: '#E6F0EB',
     borderRadius: 10,
     marginTop: 15,
@@ -478,20 +566,22 @@ const styles = StyleSheet.create({
   cardDescription: {
     color: '#82928B',
     fontSize: 12,
-    marginTop: 9,
+    marginTop: 10,
   },
 
   mealCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.96)',
     marginHorizontal: 20,
     marginTop: 3,
-    padding: 20,
-    borderRadius: 18,
-    elevation: 2,
+    padding: 21,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.9)',
+    elevation: 4,
     shadowColor: '#173D32',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
-    shadowRadius: 7,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.09,
+    shadowRadius: 9,
   },
 
   mealTopRow: {
@@ -513,22 +603,22 @@ const styles = StyleSheet.create({
   },
 
   mealIconContainer: {
-    width: 45,
-    height: 45,
-    borderRadius: 14,
+    width: 47,
+    height: 47,
+    borderRadius: 15,
     backgroundColor: '#FFF3E2',
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   mealIcon: {
-    fontSize: 23,
+    fontSize: 24,
   },
 
   mealDivider: {
     height: 1,
     backgroundColor: '#EDF1EE',
-    marginVertical: 18,
+    marginVertical: 19,
   },
 
   mealStats: {
@@ -539,13 +629,13 @@ const styles = StyleSheet.create({
 
   mealStatValue: {
     color: '#168C70',
-    fontSize: 25,
+    fontSize: 26,
     fontWeight: 'bold',
   },
 
   calorieValue: {
     color: '#E69A35',
-    fontSize: 25,
+    fontSize: 26,
     fontWeight: 'bold',
   },
 
@@ -562,7 +652,7 @@ const styles = StyleSheet.create({
   },
 
   loader: {
-    marginVertical: 40,
+    marginVertical: 45,
   },
 
   errorText: {
@@ -573,24 +663,24 @@ const styles = StyleSheet.create({
 
   footer: {
     alignItems: 'center',
-    marginTop: 28,
+    marginTop: 30,
     paddingHorizontal: 20,
   },
 
   footerIcon: {
-    fontSize: 25,
+    fontSize: 27,
   },
 
   footerText: {
     color: '#47685A',
     fontSize: 14,
     fontWeight: 'bold',
-    marginTop: 8,
+    marginTop: 9,
   },
 
   footerSubText: {
-    color: '#91A198',
+    color: '#71857B',
     fontSize: 11,
-    marginTop: 5,
+    marginTop: 6,
   },
 });

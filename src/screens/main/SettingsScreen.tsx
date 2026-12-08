@@ -6,9 +6,11 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  Image,
+  ScrollView,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 
+import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 
 export default function SettingsScreen() {
@@ -37,159 +39,297 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerEmoji}>⚙️</Text>
-        <Text style={styles.heading}>Settings</Text>
-        <Text style={styles.subtitle}>
-          Manage your VitaLoop preferences
-        </Text>
-      </View>
+    <View style={styles.screenRoot}>
+      <Image
+        source={{
+          uri: 'https://i.pinimg.com/736x/f2/f7/55/f2f75536eef96c5e1b5c1b5ed2de655f.jpg',
+        }}
+        style={StyleSheet.absoluteFill}
+        resizeMode="cover"
+      />
 
-      <Text style={styles.sectionTitle}>Account</Text>
+      <View style={styles.backgroundOverlay} />
 
-      <TouchableOpacity
-        style={styles.optionCard}
-        onPress={() => navigation.navigate('Profile')}
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.optionEmoji}>👤</Text>
-        <View style={styles.optionInfo}>
-          <Text style={styles.optionTitle}>My Profile</Text>
-          <Text style={styles.optionDescription}>
-            View and update your personal details
+        <View style={styles.header}>
+          <View style={styles.headerIcon}>
+            <Text style={styles.headerEmoji}>⚙️</Text>
+          </View>
+
+          <Text style={styles.headerTag}>PERSONALISE YOUR EXPERIENCE</Text>
+
+          <Text style={styles.heading}>Settings</Text>
+
+          <Text style={styles.subtitle}>
+            Manage your VitaLoop preferences
           </Text>
         </View>
-        <Text style={styles.arrow}>›</Text>
-      </TouchableOpacity>
 
-      <Text style={styles.sectionTitle}>App Information</Text>
+        <Text style={styles.sectionTitle}>ACCOUNT</Text>
 
-      <View style={styles.optionCard}>
-        <Text style={styles.optionEmoji}>🔒</Text>
-        <View style={styles.optionInfo}>
-          <Text style={styles.optionTitle}>Privacy & Security</Text>
-          <Text style={styles.optionDescription}>
-            Your health records are stored securely in your account
+        <TouchableOpacity
+          style={styles.optionCard}
+          onPress={() => navigation.navigate('Profile')}
+          activeOpacity={0.8}
+        >
+          <View style={styles.optionIcon}>
+            <Text style={styles.optionEmoji}>👤</Text>
+          </View>
+
+          <View style={styles.optionInfo}>
+            <Text style={styles.optionTitle}>My Profile</Text>
+            <Text style={styles.optionDescription}>
+              View and update your personal details
+            </Text>
+          </View>
+
+          <Text style={styles.arrow}>›</Text>
+        </TouchableOpacity>
+
+        <Text style={styles.sectionTitle}>APP INFORMATION</Text>
+
+        <View style={styles.optionCard}>
+          <View style={styles.optionIcon}>
+            <Text style={styles.optionEmoji}>🔒</Text>
+          </View>
+
+          <View style={styles.optionInfo}>
+            <Text style={styles.optionTitle}>
+              Privacy & Security
+            </Text>
+            <Text style={styles.optionDescription}>
+              Your health records are stored securely in your account
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.optionCard}>
+          <View style={styles.optionIcon}>
+            <Text style={styles.optionEmoji}>ℹ️</Text>
+          </View>
+
+          <View style={styles.optionInfo}>
+            <Text style={styles.optionTitle}>About VitaLoop</Text>
+            <Text style={styles.optionDescription}>
+              Personal Health & Wellness Tracker
+            </Text>
+            <Text style={styles.version}>Version 1.0.0</Text>
+          </View>
+        </View>
+
+        <Text style={styles.sectionTitle}>SESSION</Text>
+
+        <TouchableOpacity
+          style={styles.logoutButton}
+          onPress={handleLogout}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.logoutEmoji}>🚪</Text>
+          <Text style={styles.logoutText}>Logout</Text>
+          <Text style={styles.logoutArrow}>›</Text>
+        </TouchableOpacity>
+
+        <View style={styles.footer}>
+          <Text style={styles.footerEmoji}>🌿</Text>
+          <Text style={styles.footerText}>
+            Take care of yourself with VitaLoop
+          </Text>
+          <Text style={styles.footerSubtext}>
+            Your wellness journey starts with you.
           </Text>
         </View>
-      </View>
-
-      <View style={styles.optionCard}>
-        <Text style={styles.optionEmoji}>ℹ️</Text>
-        <View style={styles.optionInfo}>
-          <Text style={styles.optionTitle}>About VitaLoop</Text>
-          <Text style={styles.optionDescription}>
-            Personal Health & Wellness Tracker
-          </Text>
-          <Text style={styles.version}>Version 1.0.0</Text>
-        </View>
-      </View>
-
-      <TouchableOpacity
-        style={styles.logoutButton}
-        onPress={handleLogout}
-      >
-        <Text style={styles.logoutText}>🚪  Logout</Text>
-      </TouchableOpacity>
-
-      <Text style={styles.footer}>
-        Take care of yourself with VitaLoop 💚
-      </Text>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screenRoot: {
+    flex: 1,
+    backgroundColor: '#E5F4EC',
+  },
+
   container: {
     flex: 1,
-    backgroundColor: '#F2FAF7',
-    padding: 20,
   },
+
+  backgroundOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(15, 45, 30, 0.42)',
+  },
+
+  content: {
+    paddingBottom: 35,
+  },
+
   header: {
-    marginTop: 35,
-    marginBottom: 30,
+    backgroundColor: 'rgba(20, 75, 55, 0.88)',
+    paddingHorizontal: 23,
+    paddingTop: 55,
+    paddingBottom: 30,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
   },
+
+  headerIcon: {
+    width: 55,
+    height: 55,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 18,
+  },
+
   headerEmoji: {
-    fontSize: 32,
-    marginBottom: 8,
+    fontSize: 29,
   },
+
+  headerTag: {
+    color: '#BCE8D4',
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 1.8,
+    marginBottom: 9,
+  },
+
   heading: {
-    fontSize: 27,
+    fontSize: 29,
     fontWeight: 'bold',
-    color: '#203D35',
+    color: '#FFFFFF',
   },
+
   subtitle: {
-    color: '#82928B',
-    fontSize: 14,
-    marginTop: 5,
+    color: '#D9F5EA',
+    fontSize: 13,
+    marginTop: 7,
   },
+
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 11,
     fontWeight: 'bold',
-    color: '#203D35',
-    marginBottom: 12,
-    marginTop: 8,
+    color: '#FFFFFF',
+    letterSpacing: 1.5,
+    marginHorizontal: 20,
+    marginTop: 25,
+    marginBottom: 11,
   },
+
   optionCard: {
-    backgroundColor: '#FFFFFF',
-    padding: 17,
-    borderRadius: 15,
+    backgroundColor: 'rgba(226, 243, 231, 0.92)',
+    padding: 16,
+    borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
+    marginHorizontal: 17,
     marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#203D35',
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.6)',
+    elevation: 3,
+    shadowColor: '#173D2D',
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
   },
+
+  optionIcon: {
+    width: 45,
+    height: 45,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.75)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 13,
+  },
+
   optionEmoji: {
-    fontSize: 25,
-    marginRight: 14,
+    fontSize: 23,
   },
+
   optionInfo: {
     flex: 1,
   },
+
   optionTitle: {
     color: '#203D35',
     fontSize: 15,
     fontWeight: 'bold',
   },
+
   optionDescription: {
-    color: '#82928B',
+    color: '#71877B',
     fontSize: 12,
     marginTop: 4,
     lineHeight: 18,
   },
+
   version: {
     color: '#168C70',
     fontSize: 11,
     marginTop: 6,
-    fontWeight: '600',
+    fontWeight: 'bold',
   },
+
   arrow: {
     color: '#168C70',
-    fontSize: 27,
+    fontSize: 28,
     marginLeft: 8,
   },
+
   logoutButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(252, 232, 232, 0.94)',
     borderWidth: 1,
     borderColor: '#F1D6D4',
     padding: 16,
-    borderRadius: 13,
+    borderRadius: 16,
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 20,
+    marginHorizontal: 17,
   },
+
+  logoutEmoji: {
+    fontSize: 20,
+    marginRight: 12,
+  },
+
   logoutText: {
-    color: '#D9534F',
+    color: '#C43D3D',
     fontWeight: 'bold',
     fontSize: 15,
+    flex: 1,
   },
+
+  logoutArrow: {
+    color: '#C43D3D',
+    fontSize: 25,
+  },
+
   footer: {
-    color: '#82928B',
+    alignItems: 'center',
+    marginTop: 30,
+    marginHorizontal: 20,
+  },
+
+  footerEmoji: {
+    fontSize: 25,
+  },
+
+  footerText: {
+    color: '#FFFFFF',
     textAlign: 'center',
-    fontSize: 12,
-    marginTop: 25,
+    fontSize: 13,
+    fontWeight: 'bold',
+    marginTop: 8,
+  },
+
+  footerSubtext: {
+    color: '#E0F3E9',
+    textAlign: 'center',
+    fontSize: 11,
+    marginTop: 5,
   },
 });

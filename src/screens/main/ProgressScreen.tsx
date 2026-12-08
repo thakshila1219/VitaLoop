@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { BarChart } from 'react-native-chart-kit';
@@ -131,181 +132,360 @@ export default function ProgressScreen() {
   );
 
   const chartConfig = {
-    backgroundGradientFrom: '#FFFFFF',
-    backgroundGradientTo: '#FFFFFF',
+    backgroundGradientFrom: '#E5F4EC',
+    backgroundGradientTo: '#F4FAF6',
     decimalPlaces: 0,
     color: (opacity = 1) => `rgba(22, 140, 112, ${opacity})`,
     labelColor: (opacity = 1) => `rgba(32, 61, 53, ${opacity})`,
     propsForBackgroundLines: {
-      stroke: '#E4F1EC',
+      stroke: '#C9E4D7',
+      strokeDasharray: '4',
     },
+    barPercentage: 0.65,
   };
 
   if (loading) {
     return (
       <View style={styles.loaderContainer}>
+        <Image
+          source={{
+            uri: 'https://i.pinimg.com/1200x/7c/09/ef/7c09ef2db71282b61d8beec2e46ee7b5.jpg',
+          }}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
+        <View style={styles.loadingOverlay} />
         <ActivityIndicator size="large" color="#168C70" />
-        <Text style={styles.loadingText}>Loading your progress...</Text>
+        <Text style={styles.loadingText}>
+          Loading your progress...
+        </Text>
       </View>
     );
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Your Progress</Text>
-        <Text style={styles.headerSubtitle}>
-          Your last 7 days wellness activity
+    <View style={styles.screenRoot}>
+      <Image
+        source={{
+          uri: 'https://i.pinimg.com/1200x/7c/09/ef/7c09ef2db71282b61d8beec2e46ee7b5.jpg',
+        }}
+        style={StyleSheet.absoluteFill}
+        resizeMode="cover"
+      />
+
+      <View style={styles.backgroundOverlay} />
+
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <Text style={styles.headerTag}>YOUR WELLNESS JOURNEY</Text>
+          <Text style={styles.headerTitle}>Your Progress</Text>
+          <Text style={styles.headerSubtitle}>
+            Small steps every day create a healthier you.
+          </Text>
+          <View style={styles.weekBadge}>
+            <Text style={styles.weekBadgeText}>
+              LAST 7 DAYS
+            </Text>
+          </View>
+        </View>
+
+        {error ? (
+          <Text style={styles.errorText}>{error}</Text>
+        ) : null}
+
+        <View style={styles.sectionHeading}>
+          <Text style={styles.sectionTitle}>Weekly Overview</Text>
+          <Text style={styles.sectionSubtitle}>
+            Track your daily wellness activities
+          </Text>
+        </View>
+
+        <View style={[styles.card, styles.waterCard]}>
+          <View style={styles.cardHeading}>
+            <View style={styles.iconCircle}>
+              <Text style={styles.cardEmoji}>💧</Text>
+            </View>
+            <View style={styles.cardHeadingText}>
+              <Text style={styles.cardTitle}>Water Intake</Text>
+              <Text style={styles.cardDescription}>
+                Daily water consumption (ml)
+              </Text>
+            </View>
+          </View>
+
+          <BarChart
+            data={{
+              labels,
+              datasets: [{ data: waterData }],
+            }}
+            width={screenWidth - 60}
+            height={220}
+            chartConfig={chartConfig}
+            yAxisLabel=""
+            yAxisSuffix=" ml"
+            fromZero
+            showValuesOnTopOfBars
+            style={styles.chart}
+          />
+        </View>
+
+        <View style={[styles.card, styles.exerciseCard]}>
+          <View style={styles.cardHeading}>
+            <View style={styles.iconCircle}>
+              <Text style={styles.cardEmoji}>🏃</Text>
+            </View>
+            <View style={styles.cardHeadingText}>
+              <Text style={styles.cardTitle}>Exercise</Text>
+              <Text style={styles.cardDescription}>
+                Daily exercise duration (minutes)
+              </Text>
+            </View>
+          </View>
+
+          <BarChart
+            data={{
+              labels,
+              datasets: [{ data: exerciseData }],
+            }}
+            width={screenWidth - 60}
+            height={220}
+            chartConfig={chartConfig}
+            yAxisLabel=""
+            yAxisSuffix=" min"
+            fromZero
+            showValuesOnTopOfBars
+            style={styles.chart}
+          />
+        </View>
+
+        <View style={[styles.card, styles.sleepCard]}>
+          <View style={styles.cardHeading}>
+            <View style={styles.iconCircle}>
+              <Text style={styles.cardEmoji}>😴</Text>
+            </View>
+            <View style={styles.cardHeadingText}>
+              <Text style={styles.cardTitle}>Sleep</Text>
+              <Text style={styles.cardDescription}>
+                Daily sleep duration (hours)
+              </Text>
+            </View>
+          </View>
+
+          <BarChart
+            data={{
+              labels,
+              datasets: [{
+                data: sleepData.map((value) =>
+                  Number((value / 60).toFixed(1))
+                ),
+              }],
+            }}
+            width={screenWidth - 60}
+            height={220}
+            chartConfig={chartConfig}
+            yAxisLabel=""
+            yAxisSuffix=" h"
+            fromZero
+            showValuesOnTopOfBars
+            style={styles.chart}
+          />
+        </View>
+
+        <View style={[styles.card, styles.mealCard]}>
+          <View style={styles.cardHeading}>
+            <View style={styles.iconCircle}>
+              <Text style={styles.cardEmoji}>🍎</Text>
+            </View>
+            <View style={styles.cardHeadingText}>
+              <Text style={styles.cardTitle}>Meals</Text>
+              <Text style={styles.cardDescription}>
+                Daily calorie intake (kcal)
+              </Text>
+            </View>
+          </View>
+
+          <BarChart
+            data={{
+              labels,
+              datasets: [{ data: mealData }],
+            }}
+            width={screenWidth - 60}
+            height={220}
+            chartConfig={chartConfig}
+            yAxisLabel=""
+            yAxisSuffix=" kcal"
+            fromZero
+            showValuesOnTopOfBars
+            style={styles.chart}
+          />
+        </View>
+
+        <Text style={styles.footerText}>
+          Keep going! Every healthy choice matters. 🌿
         </Text>
-      </View>
-
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>💧 Water Intake</Text>
-        <Text style={styles.cardDescription}>
-          Daily water consumption (ml)
-        </Text>
-
-        <BarChart
-          data={{
-            labels,
-            datasets: [{ data: waterData }],
-          }}
-          width={screenWidth - 60}
-          height={220}
-          chartConfig={chartConfig}
-          yAxisLabel=""
-          yAxisSuffix=" ml"
-          fromZero
-          showValuesOnTopOfBars
-          style={styles.chart}
-        />
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>🏃 Exercise</Text>
-        <Text style={styles.cardDescription}>
-          Daily exercise duration (minutes)
-        </Text>
-
-        <BarChart
-          data={{
-            labels,
-            datasets: [{ data: exerciseData }],
-          }}
-          width={screenWidth - 60}
-          height={220}
-          chartConfig={chartConfig}
-          yAxisLabel=""
-          yAxisSuffix=" min"
-          fromZero
-          showValuesOnTopOfBars
-          style={styles.chart}
-        />
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>😴 Sleep</Text>
-        <Text style={styles.cardDescription}>
-          Daily sleep duration (hours)
-        </Text>
-
-        <BarChart
-          data={{
-            labels,
-            datasets: [{ data: sleepData.map((value) => Number((value / 60).toFixed(1))) }],
-          }}
-          width={screenWidth - 60}
-          height={220}
-          chartConfig={chartConfig}
-          yAxisLabel=""
-          yAxisSuffix=" h"
-          fromZero
-          showValuesOnTopOfBars
-          style={styles.chart}
-        />
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>🍎 Meals</Text>
-        <Text style={styles.cardDescription}>
-          Daily calorie intake (kcal)
-        </Text>
-
-        <BarChart
-          data={{
-            labels,
-            datasets: [{ data: mealData }],
-          }}
-          width={screenWidth - 60}
-          height={220}
-          chartConfig={chartConfig}
-          yAxisLabel=""
-          yAxisSuffix=" kcal"
-          fromZero
-          showValuesOnTopOfBars
-          style={styles.chart}
-        />
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screenRoot: {
+    flex: 1,
+    backgroundColor: '#E5F4EC',
+  },
+
   container: {
     flex: 1,
-    backgroundColor: '#F2FAF7',
+  },
+
+  backgroundOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(15, 45, 30, 0.38)',
   },
 
   content: {
-    paddingBottom: 25,
+    paddingBottom: 35,
   },
 
   header: {
-    backgroundColor: '#168C70',
-    padding: 25,
-    paddingTop: 55,
-    paddingBottom: 35,
-    borderBottomLeftRadius: 25,
-    borderBottomRightRadius: 25,
+    backgroundColor: 'rgba(20, 75, 55, 0.88)',
+    paddingHorizontal: 22,
+    paddingTop: 58,
+    paddingBottom: 28,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
+
+  headerTag: {
+    color: '#BCE8D4',
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+    marginBottom: 12,
   },
 
   headerTitle: {
     color: '#FFFFFF',
-    fontSize: 26,
+    fontSize: 29,
     fontWeight: 'bold',
   },
 
   headerSubtitle: {
-    color: '#D9F5EA',
-    fontSize: 14,
+    color: '#E0F3E9',
+    fontSize: 13,
     marginTop: 8,
+    lineHeight: 20,
+  },
+
+  weekBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(220, 247, 231, 0.20)',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 20,
+    marginTop: 17,
+    borderWidth: 1,
+    borderColor: 'rgba(220, 247, 231, 0.35)',
+  },
+
+  weekBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+  },
+
+  sectionHeading: {
+    marginHorizontal: 18,
+    marginTop: 24,
+    marginBottom: 2,
+  },
+
+  sectionTitle: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+
+  sectionSubtitle: {
+    color: '#E2F1E8',
+    fontSize: 12,
+    marginTop: 5,
   },
 
   card: {
-    backgroundColor: '#FFFFFF',
     marginHorizontal: 15,
-    marginTop: 18,
-    padding: 15,
-    borderRadius: 18,
+    marginTop: 17,
+    padding: 13,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.55)',
+    elevation: 4,
+    shadowColor: '#173D2D',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.13,
+    shadowRadius: 7,
+  },
+
+  waterCard: {
+    backgroundColor: 'rgba(222, 243, 239, 0.91)',
+  },
+
+  exerciseCard: {
+    backgroundColor: 'rgba(226, 243, 231, 0.91)',
+  },
+
+  sleepCard: {
+    backgroundColor: 'rgba(235, 243, 235, 0.91)',
+  },
+
+  mealCard: {
+    backgroundColor: 'rgba(225, 243, 237, 0.91)',
+  },
+
+  cardHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+    paddingHorizontal: 4,
+  },
+
+  iconCircle: {
+    width: 43,
+    height: 43,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.75)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 11,
+  },
+
+  cardEmoji: {
+    fontSize: 22,
+  },
+
+  cardHeadingText: {
+    flex: 1,
   },
 
   cardTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: 'bold',
     color: '#203D35',
   },
 
   cardDescription: {
-    color: '#82928B',
-    fontSize: 13,
-    marginTop: 6,
-    marginBottom: 10,
+    color: '#667F73',
+    fontSize: 12,
+    marginTop: 4,
   },
 
   chart: {
-    borderRadius: 12,
+    borderRadius: 14,
     marginLeft: -10,
   },
 
@@ -313,17 +493,35 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F2FAF7',
+    backgroundColor: '#E5F4EC',
+  },
+
+  loadingOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(255,255,255,0.55)',
   },
 
   loadingText: {
     marginTop: 12,
     color: '#168C70',
+    fontWeight: '600',
   },
 
   errorText: {
-    color: '#D32F2F',
+    color: '#FFFFFF',
     textAlign: 'center',
     margin: 15,
+    backgroundColor: 'rgba(180, 40, 40, 0.75)',
+    padding: 12,
+    borderRadius: 10,
+  },
+
+  footerText: {
+    color: '#FFFFFF',
+    textAlign: 'center',
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 25,
+    marginHorizontal: 20,
   },
 });

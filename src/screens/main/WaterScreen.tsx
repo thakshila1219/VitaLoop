@@ -10,7 +10,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
-  ScrollView,
+  Image,
 } from 'react-native';
 
 import { useAuth } from '../../context/AuthContext';
@@ -60,7 +60,6 @@ export default function WaterScreen() {
       setLoading(true);
 
       const data = await getWaterRecords(user.uid);
-
       setRecords(data);
 
       console.log('Water Records Loaded:', data);
@@ -164,7 +163,6 @@ export default function WaterScreen() {
         {
           text: 'Delete',
           style: 'destructive',
-
           onPress: async () => {
             try {
               await deleteWaterRecord(recordId);
@@ -234,6 +232,18 @@ export default function WaterScreen() {
 
   return (
     <View style={styles.container}>
+      {/* Water Background Image */}
+      <Image
+        source={{
+          uri: 'https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?w=1200',
+        }}
+        style={StyleSheet.absoluteFill}
+        resizeMode="cover"
+      />
+
+      {/* Background Overlay */}
+      <View style={styles.backgroundOverlay} />
+
       <FlatList
         data={loading ? [] : todayRecords}
         keyExtractor={(item) => item.id}
@@ -244,9 +254,13 @@ export default function WaterScreen() {
           <>
             {/* Header */}
             <View style={styles.header}>
-              <Text style={styles.headerLabel}>VITALOOP WELLNESS</Text>
+              <Text style={styles.headerLabel}>
+                VITALOOP WELLNESS
+              </Text>
 
-              <Text style={styles.title}>Water Tracker 💧</Text>
+              <Text style={styles.title}>
+                Water Tracker 💧
+              </Text>
 
               <Text style={styles.subtitle}>
                 Stay hydrated and take care of your health.
@@ -318,7 +332,7 @@ export default function WaterScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Enter amount in ml"
-                placeholderTextColor="#9AA9A2"
+                placeholderTextColor="#829A96"
                 keyboardType="decimal-pad"
                 value={amount}
                 onChangeText={setAmount}
@@ -381,12 +395,13 @@ export default function WaterScreen() {
             )}
           </>
         }
-
-       ListEmptyComponent={loading ? undefined : (
-  <Text style={styles.emptyText}>
-    No water records yet.
-  </Text>
-)}
+        ListEmptyComponent={
+          loading ? undefined : (
+            <Text style={styles.emptyText}>
+              No water records yet.
+            </Text>
+          )
+        }
       />
     </View>
   );
@@ -395,7 +410,16 @@ export default function WaterScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F8F6',
+    backgroundColor: '#DCEFEF',
+  },
+
+  backgroundOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(9, 39, 25, 0.28)',
   },
 
   listContent: {
@@ -403,7 +427,7 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    backgroundColor: '#168C70',
+    backgroundColor: 'rgba(22, 140, 112, 0.90)',
     paddingHorizontal: 22,
     paddingTop: 55,
     paddingBottom: 30,
@@ -412,7 +436,7 @@ const styles = StyleSheet.create({
   },
 
   headerLabel: {
-    color: '#C8F0DF',
+    color: '#D4F5E9',
     fontSize: 10,
     fontWeight: 'bold',
     letterSpacing: 2,
@@ -426,21 +450,23 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    color: '#D9F5EA',
+    color: '#E0F7F0',
     fontSize: 13,
     marginTop: 7,
   },
 
   progressCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(222, 243, 239, 0.88)',
     marginHorizontal: 20,
     marginTop: 22,
     padding: 20,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.65)',
     elevation: 3,
     shadowColor: '#173D32',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.08,
     shadowRadius: 7,
   },
 
@@ -469,7 +495,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 15,
-    backgroundColor: '#E5F5F5',
+    backgroundColor: 'rgba(191, 230, 230, 0.85)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -492,19 +518,19 @@ const styles = StyleSheet.create({
 
   mlText: {
     fontSize: 16,
-    color: '#82928B',
+    color: '#668A82',
     marginLeft: 7,
   },
 
   goalText: {
-    color: '#82928B',
+    color: '#668A82',
     fontSize: 13,
     marginTop: 3,
   },
 
   progressBackground: {
     height: 11,
-    backgroundColor: '#E5F1EB',
+    backgroundColor: '#D2E9E2',
     borderRadius: 10,
     marginTop: 20,
     overflow: 'hidden',
@@ -512,7 +538,7 @@ const styles = StyleSheet.create({
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#239B69',
+    backgroundColor: '#239B83',
     borderRadius: 10,
   },
 
@@ -530,35 +556,37 @@ const styles = StyleSheet.create({
   },
 
   remainingText: {
-    color: '#82928B',
+    color: '#668A82',
     fontSize: 11,
     fontWeight: '600',
   },
 
   inputCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(231, 246, 239, 0.88)',
     marginHorizontal: 20,
     marginTop: 18,
     padding: 20,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.65)',
     elevation: 2,
     shadowColor: '#173D32',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.07,
     shadowRadius: 6,
   },
 
   inputLabel: {
     fontSize: 13,
-    color: '#52665D',
+    color: '#526F67',
     fontWeight: '600',
     marginBottom: 9,
   },
 
   input: {
-    backgroundColor: '#F5FAF8',
+    backgroundColor: 'rgba(255,255,255,0.65)',
     borderWidth: 1,
-    borderColor: '#DCEAE3',
+    borderColor: '#C9E4DA',
     borderRadius: 12,
     padding: 15,
     fontSize: 16,
@@ -606,17 +634,17 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#263B35',
+    color: '#203D35',
   },
 
   sectionSubtitle: {
     fontSize: 12,
-    color: '#82928B',
+    color: '#54756C',
     marginTop: 5,
   },
 
   countBadge: {
-    backgroundColor: '#DDF3E8',
+    backgroundColor: 'rgba(205, 239, 225, 0.90)',
     minWidth: 35,
     height: 35,
     paddingHorizontal: 8,
@@ -631,18 +659,20 @@ const styles = StyleSheet.create({
   },
 
   recordCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(225, 243, 237, 0.90)',
     marginHorizontal: 20,
     marginBottom: 11,
     padding: 15,
     borderRadius: 15,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.65)',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     elevation: 1,
     shadowColor: '#173D32',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
+    shadowOpacity: 0.06,
     shadowRadius: 4,
   },
 
@@ -655,7 +685,7 @@ const styles = StyleSheet.create({
     width: 43,
     height: 43,
     borderRadius: 13,
-    backgroundColor: '#E5F5F5',
+    backgroundColor: 'rgba(190, 228, 229, 0.90)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -673,7 +703,7 @@ const styles = StyleSheet.create({
 
   recordDate: {
     fontSize: 11,
-    color: '#82928B',
+    color: '#668A82',
     marginTop: 5,
   },
 
@@ -702,30 +732,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
 
-  emptyCard: {
-    backgroundColor: '#FFFFFF',
+  emptyText: {
+    color: '#365F55',
+    fontSize: 13,
     marginHorizontal: 20,
     padding: 25,
     borderRadius: 16,
-    alignItems: 'center',
-  },
-
-  emptyIcon: {
-    fontSize: 35,
-  },
-
-  emptyTitle: {
-    color: '#263B35',
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginTop: 10,
-  },
-
-  emptyText: {
-    color: '#82928B',
-    fontSize: 12,
-    marginTop: 6,
+    backgroundColor: 'rgba(225, 243, 237, 0.90)',
     textAlign: 'center',
+    overflow: 'hidden',
   },
 
   loader: {
