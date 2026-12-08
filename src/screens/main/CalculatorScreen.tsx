@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 
 const CalculatorScreen = () => {
@@ -48,13 +49,10 @@ const CalculatorScreen = () => {
     }
 
     const heightInMeters = heightValue / 100;
-
-    // Calculate Body Mass Index (BMI)
     const bmiValue = weightValue / (heightInMeters * heightInMeters);
 
     setBmi(Number(bmiValue.toFixed(1)));
 
-    // Identify BMI category
     if (bmiValue < 18.5) {
       setCategory('Underweight');
     } else if (bmiValue < 25) {
@@ -65,13 +63,11 @@ const CalculatorScreen = () => {
       setCategory('Obese');
     }
 
-    // Calculate Basal Metabolic Rate (BMR)
     const bmr =
       gender === 'Male'
         ? 10 * weightValue + 6.25 * heightValue - 5 * ageValue + 5
         : 10 * weightValue + 6.25 * heightValue - 5 * ageValue - 161;
 
-    // Calculate estimated daily calories
     const dailyCalories = bmr * activityLevels[activity];
 
     setCalories(Math.round(dailyCalories));
@@ -89,185 +85,217 @@ const CalculatorScreen = () => {
   };
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Text style={styles.title}>Health Calculator</Text>
-      <Text style={styles.subtitle}>
-        Calculate your BMI and daily calorie needs
-      </Text>
+    <View style={styles.container}>
+      <Image
+        source={{
+          uri: 'https://i.pinimg.com/736x/e0/db/35/e0db35b72a2d9d2f2ddb3700c19d15f0.jpg',
+        }}
+        style={StyleSheet.absoluteFill}
+        resizeMode="cover"
+      />
 
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Personal Details</Text>
+      <View style={styles.backgroundOverlay} />
 
-        <Text style={styles.label}>Height (cm)</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Enter height"
-          keyboardType="decimal-pad"
-          value={height}
-          onChangeText={setHeight}
-        />
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.title}>Health Calculator</Text>
 
-        <Text style={styles.label}>Weight (kg)</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Enter weight"
-          keyboardType="decimal-pad"
-          value={weight}
-          onChangeText={setWeight}
-        />
+        <Text style={styles.subtitle}>
+          Calculate your BMI and daily calorie needs
+        </Text>
 
-        <Text style={styles.label}>Age (years)</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Enter age"
-          keyboardType="number-pad"
-          value={age}
-          onChangeText={setAge}
-        />
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Personal Details</Text>
 
-        <Text style={styles.label}>Gender</Text>
-        <View style={styles.optionRow}>
-          {(['Male', 'Female'] as const).map((item) => (
-            <TouchableOpacity
-              key={item}
-              style={[
-                styles.optionButton,
-                gender === item && styles.selectedOption,
-              ]}
-              onPress={() => setGender(item)}
-            >
-              <Text
+          <Text style={styles.label}>Height (cm)</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter height"
+            keyboardType="decimal-pad"
+            value={height}
+            onChangeText={setHeight}
+            placeholderTextColor="#84968B"
+          />
+
+          <Text style={styles.label}>Weight (kg)</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter weight"
+            keyboardType="decimal-pad"
+            value={weight}
+            onChangeText={setWeight}
+            placeholderTextColor="#84968B"
+          />
+
+          <Text style={styles.label}>Age (years)</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter age"
+            keyboardType="number-pad"
+            value={age}
+            onChangeText={setAge}
+            placeholderTextColor="#84968B"
+          />
+
+          <Text style={styles.label}>Gender</Text>
+
+          <View style={styles.optionRow}>
+            {(['Male', 'Female'] as const).map((item) => (
+              <TouchableOpacity
+                key={item}
                 style={[
-                  styles.optionText,
-                  gender === item && styles.selectedOptionText,
+                  styles.optionButton,
+                  gender === item && styles.selectedOption,
                 ]}
+                onPress={() => setGender(item)}
               >
-                {item}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+                <Text
+                  style={[
+                    styles.optionText,
+                    gender === item && styles.selectedOptionText,
+                  ]}
+                >
+                  {item}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
 
-        <Text style={styles.label}>Activity Level</Text>
-        <View style={styles.activityContainer}>
-          {Object.keys(activityLevels).map((item) => (
-            <TouchableOpacity
-              key={item}
-              style={[
-                styles.activityButton,
-                activity === item && styles.selectedOption,
-              ]}
-              onPress={() => setActivity(item)}
-            >
-              <Text
+          <Text style={styles.label}>Activity Level</Text>
+
+          <View style={styles.activityContainer}>
+            {Object.keys(activityLevels).map((item) => (
+              <TouchableOpacity
+                key={item}
                 style={[
-                  styles.optionText,
-                  activity === item && styles.selectedOptionText,
+                  styles.activityButton,
+                  activity === item && styles.selectedOption,
                 ]}
+                onPress={() => setActivity(item)}
               >
-                {item}
-              </Text>
-            </TouchableOpacity>
-          ))}
+                <Text
+                  style={[
+                    styles.optionText,
+                    activity === item && styles.selectedOptionText,
+                  ]}
+                >
+                  {item}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <TouchableOpacity
+            style={styles.calculateButton}
+            onPress={calculateResults}
+          >
+            <Text style={styles.calculateButtonText}>Calculate</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.resetButton}
+            onPress={resetCalculator}
+          >
+            <Text style={styles.resetButtonText}>Reset</Text>
+          </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          style={styles.calculateButton}
-          onPress={calculateResults}
-        >
-          <Text style={styles.calculateButtonText}>Calculate</Text>
-        </TouchableOpacity>
+        {bmi !== null && calories !== null && (
+          <View style={styles.resultCard}>
+            <Text style={styles.sectionTitle}>Your Results</Text>
 
-        <TouchableOpacity
-          style={styles.resetButton}
-          onPress={resetCalculator}
-        >
-          <Text style={styles.resetButtonText}>Reset</Text>
-        </TouchableOpacity>
-      </View>
+            <Text style={styles.resultLabel}>
+              Body Mass Index (BMI)
+            </Text>
 
-      {bmi !== null && calories !== null && (
-        <View style={styles.resultCard}>
-          <Text style={styles.sectionTitle}>Your Results</Text>
+            <Text style={styles.resultValue}>{bmi}</Text>
 
-          <Text style={styles.resultLabel}>Body Mass Index (BMI)</Text>
-          <Text style={styles.resultValue}>{bmi}</Text>
-          <Text style={styles.category}>{category}</Text>
+            <Text style={styles.category}>{category}</Text>
 
-          <View style={styles.divider} />
+            <View style={styles.divider} />
 
-          <Text style={styles.resultLabel}>
-            Estimated Daily Calories
-          </Text>
-          <Text style={styles.calorieValue}>
-            {calories.toLocaleString()} kcal
-          </Text>
+            <Text style={styles.resultLabel}>
+              Estimated Daily Calories
+            </Text>
 
-          <Text style={styles.note}>
-            This is an estimated daily calorie requirement based on
-            your personal details and activity level.
-          </Text>
-        </View>
-      )}
+            <Text style={styles.calorieValue}>
+              {calories.toLocaleString()} kcal
+            </Text>
 
-      <Text style={styles.disclaimer}>
-        Note: These results are estimates for general information only.
-        BMI and calorie calculations are not medical diagnoses.
-      </Text>
-    </ScrollView>
+            <Text style={styles.note}>
+              This is an estimated daily calorie requirement based on
+              your personal details and activity level.
+            </Text>
+          </View>
+        )}
+
+        <Text style={styles.disclaimer}>
+          Note: These results are estimates for general information only.
+          BMI and calorie calculations are not medical diagnoses.
+        </Text>
+      </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F8F6',
+    backgroundColor: '#244A36',
+  },
+  backgroundOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(15, 45, 30, 0.42)',
   },
   content: {
     padding: 20,
-    paddingBottom: 35,
+    paddingTop: 25,
+    paddingBottom: 40,
   },
   title: {
-    fontSize: 26,
+    fontSize: 27,
     fontWeight: 'bold',
-    color: '#173D32',
+    color: '#FFFFFF',
+    marginTop: 12,
   },
   subtitle: {
     fontSize: 14,
-    color: '#718078',
-    marginTop: 6,
-    marginBottom: 20,
+    color: '#E2F2E7',
+    marginTop: 7,
+    marginBottom: 22,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(226, 243, 231, 0.88)',
     padding: 20,
-    borderRadius: 16,
-    elevation: 3,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.55)',
+    elevation: 5,
   },
   sectionTitle: {
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: 'bold',
     color: '#173D32',
     marginBottom: 18,
   },
   label: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#344A40',
     marginBottom: 8,
-    marginTop: 12,
+    marginTop: 13,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#DCE6E0',
-    borderRadius: 10,
-    padding: 13,
+    borderColor: '#C6DCD0',
+    borderRadius: 12,
+    padding: 14,
     fontSize: 15,
-    backgroundColor: '#FAFCFB',
+    color: '#203D32',
+    backgroundColor: 'rgba(255,255,255,0.88)',
   },
   optionRow: {
     flexDirection: 'row',
@@ -277,39 +305,44 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 13,
     borderWidth: 1,
-    borderColor: '#DCE6E0',
-    borderRadius: 10,
+    borderColor: '#C6DCD0',
+    borderRadius: 12,
     alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.75)',
   },
   selectedOption: {
-    backgroundColor: '#DDF3E8',
+    backgroundColor: '#BCE6D0',
     borderColor: '#299B69',
+    borderWidth: 1.5,
   },
   optionText: {
     color: '#40564B',
     fontWeight: '600',
   },
   selectedOptionText: {
-    color: '#167347',
+    color: '#126B43',
+    fontWeight: 'bold',
   },
   activityContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 9,
   },
   activityButton: {
     paddingVertical: 11,
     paddingHorizontal: 13,
     borderWidth: 1,
-    borderColor: '#DCE6E0',
-    borderRadius: 10,
+    borderColor: '#C6DCD0',
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.75)',
   },
   calculateButton: {
-    backgroundColor: '#239B69',
-    padding: 15,
-    borderRadius: 10,
+    backgroundColor: '#208A5D',
+    padding: 16,
+    borderRadius: 13,
     alignItems: 'center',
-    marginTop: 25,
+    marginTop: 27,
+    elevation: 3,
   },
   calculateButtonText: {
     color: '#FFFFFF',
@@ -317,65 +350,68 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   resetButton: {
-    padding: 12,
+    padding: 13,
     alignItems: 'center',
     marginTop: 5,
   },
   resetButtonText: {
-    color: '#60756A',
-    fontWeight: '600',
+    color: '#476457',
+    fontWeight: '700',
   },
   resultCard: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
-    borderRadius: 16,
+    backgroundColor: 'rgba(235, 249, 240, 0.94)',
+    padding: 22,
+    borderRadius: 20,
     marginTop: 20,
-    elevation: 3,
+    elevation: 5,
+    borderWidth: 1,
+    borderColor: '#D4EBDD',
   },
   resultLabel: {
     fontSize: 14,
-    color: '#718078',
+    color: '#60796B',
     textAlign: 'center',
   },
   resultValue: {
-    fontSize: 38,
+    fontSize: 42,
     fontWeight: 'bold',
-    color: '#239B69',
+    color: '#208A5D',
     textAlign: 'center',
-    marginTop: 5,
+    marginTop: 7,
   },
   category: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#344A40',
     textAlign: 'center',
     marginTop: 5,
   },
   divider: {
     height: 1,
-    backgroundColor: '#E5ECE8',
-    marginVertical: 20,
+    backgroundColor: '#C9DDD0',
+    marginVertical: 22,
   },
   calorieValue: {
-    fontSize: 27,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#239B69',
+    color: '#208A5D',
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: 9,
   },
   note: {
     color: '#718078',
     fontSize: 12,
     textAlign: 'center',
-    marginTop: 12,
-    lineHeight: 18,
+    marginTop: 13,
+    lineHeight: 19,
   },
   disclaimer: {
     fontSize: 12,
-    color: '#829087',
+    color: '#FFFFFF',
     textAlign: 'center',
-    marginTop: 18,
-    lineHeight: 18,
+    marginTop: 20,
+    lineHeight: 19,
+    paddingHorizontal: 8,
   },
 });
 
