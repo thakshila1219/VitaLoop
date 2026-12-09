@@ -21,17 +21,17 @@ import {
 import Svg, { Rect } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useAuth } from '../../context/AuthContext';
-
+import { useAuth } from '../../hooks/useAuth';
+import { useLoader } from '../../hooks/useLoader';
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 export default function LoginScreen({ navigation }: any) {
   const { login } = useAuth();
+const { showLoader, hideLoader } = useLoader();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+const [email, setEmail] = useState('');
+const [password, setPassword] = useState('');
+const [showPassword, setShowPassword] = useState(false);
 
   const [cardSize, setCardSize] = useState({
     width: 0,
@@ -64,26 +64,26 @@ export default function LoginScreen({ navigation }: any) {
 
   // Handle user login
   const handleLogin = async () => {
-    if (!email.trim() || !password) {
-      Alert.alert(
-        'Missing Details',
-        'Please enter your email and password.',
-      );
-      return;
-    }
+  if (!email.trim() || !password) {
+    Alert.alert(
+      'Missing Details',
+      'Please enter your email and password.',
+    );
+    return;
+  }
 
-    try {
-      setLoading(true);
+  try {
+    showLoader();
 
-      await login(email.trim(), password);
+    await login(email.trim(), password);
 
-      Alert.alert('Success', 'Login successful!');
-    } catch (error: any) {
-      Alert.alert('Login Failed', error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+    Alert.alert('Success', 'Login successful!');
+  } catch (error: any) {
+    Alert.alert('Login Failed', error.message);
+  } finally {
+    hideLoader();
+  }
+};
 
   return (
     <View style={styles.background}>
@@ -280,30 +280,21 @@ export default function LoginScreen({ navigation }: any) {
 
               {/* Login Button */}
               <TouchableOpacity
-                style={[
-                  styles.loginButton,
-                  loading && styles.disabledButton,
-                ]}
-                onPress={handleLogin}
-                disabled={loading}
+                style={styles.loginButton}
+onPress={handleLogin}
                 activeOpacity={0.85}
               >
+<View style={styles.buttonContent}>
+  <Text style={styles.buttonText}>
+    Sign In
+  </Text>
 
-                {loading ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <View style={styles.buttonContent}>
-                    <Text style={styles.buttonText}>
-                      Sign In
-                    </Text>
-
-                    <Ionicons
-                      name="arrow-forward"
-                      size={19}
-                      color="#FFFFFF"
-                    />
-                  </View>
-                )}
+  <Ionicons
+    name="arrow-forward"
+    size={19}
+    color="#FFFFFF"
+  />
+</View>
 
               </TouchableOpacity>
 

@@ -1,7 +1,6 @@
 
 import React, {
   createContext,
-  useContext,
   useEffect,
   useState,
   ReactNode,
@@ -38,7 +37,7 @@ interface AuthContextType {
 
 
 // Context එක නිර්මාණය කිරීම
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // AuthProvider එකේ props
 interface AuthProviderProps {
@@ -99,13 +98,4 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   );
 };
 
-// Components සහ screens වලින් context එක භාවිතා කිරීම
-export const useAuth = () => {
-  const context = useContext(AuthContext);
 
-  if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
-
-  return context;
-};

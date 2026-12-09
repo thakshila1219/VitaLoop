@@ -89,19 +89,20 @@ const CalculatorScreen = () => {
   return (
     <View style={styles.container}>
       {/* Background Image */}
-      <Image
-        source={{
-          uri: 'https://i.pinimg.com/736x/e0/db/35/e0db35b72a2d9d2f2ddb3700c19d15f0.jpg',
-        }}
-        style={StyleSheet.absoluteFill}
-        resizeMode="cover"
-      />
+     <Image
+  source={{
+    uri: 'https://i.pinimg.com/736x/35/3e/06/353e0601c1b89b3f060cbd390d7051cf.jpg',
+  }}
+  style={StyleSheet.absoluteFill}
+  resizeMode="cover"
+/>
 
       {/* Light Green Background Overlay */}
       <View style={styles.backgroundOverlay} />
 
       <ScrollView
-        contentContainerStyle={styles.content}
+  style={styles.scrollContainer}
+  contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -308,9 +309,9 @@ const CalculatorScreen = () => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#E8F4EC',
-  },
+  flex: 1,
+  backgroundColor: 'transparent',
+},
 
   backgroundOverlay: {
     ...StyleSheet.absoluteFill,
@@ -318,9 +319,13 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    paddingBottom: 40,
-  },
+  paddingBottom: 40,
+},
 
+scrollContainer: {
+  flex: 1,
+  backgroundColor: 'transparent',
+},
   // Dark Green Header
   header: {
     backgroundColor: 'rgba(20, 75, 59, 0.92)',

@@ -13,7 +13,7 @@ import {
   Image,
 } from 'react-native';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 
 import {
   addWaterRecord,

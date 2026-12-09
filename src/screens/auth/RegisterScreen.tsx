@@ -21,8 +21,7 @@ import {
 import Svg, { Rect } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useAuth } from '../../context/AuthContext';
-
+import { useAuth } from '../../hooks/useAuth';
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 export default function RegisterScreen({ navigation }: any) {

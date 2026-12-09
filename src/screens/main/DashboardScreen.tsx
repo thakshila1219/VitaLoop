@@ -12,8 +12,7 @@ import {
 
 import { useFocusEffect } from '@react-navigation/native';
 
-import { useAuth } from '../../context/AuthContext';
-
+import { useAuth } from '../../hooks/useAuth';
 import { getWaterRecords } from '../../services/waterService';
 import { getExerciseRecords } from '../../services/exerciseService';
 import { getSleepRecords } from '../../services/sleepService';

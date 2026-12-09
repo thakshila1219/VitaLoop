@@ -15,7 +15,7 @@ import {
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { updateProfile } from 'firebase/auth';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { auth, db } from '../../services/firebase';
 
 export default function ProfileScreen() {

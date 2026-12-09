@@ -14,7 +14,7 @@ import {
   Image,
 } from 'react-native';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 
 import {
   addExerciseRecord,
@@ -480,7 +480,6 @@ export default function ExerciseScreen() {
   );
 }
 
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -546,7 +545,7 @@ const styles = StyleSheet.create({
   },
 
   progressCard: {
-    backgroundColor: 'rgba(255,255,255,0.78)',
+    backgroundColor: 'rgba(255,255,255,0.92)',
     marginHorizontal: 20,
     marginTop: 22,
     padding: 20,
@@ -636,7 +635,7 @@ const styles = StyleSheet.create({
   },
 
   inputCard: {
-    backgroundColor: 'rgba(255,255,255,0.78)',
+    backgroundColor: 'rgba(255,255,255,0.92)',
     marginHorizontal: 20,
     marginTop: 18,
     padding: 20,
@@ -788,7 +787,7 @@ const styles = StyleSheet.create({
   },
 
   recordCard: {
-    backgroundColor: 'rgba(255,255,255,0.78)',
+    backgroundColor: 'rgba(255,255,255,0.92)',
     marginHorizontal: 20,
     marginBottom: 12,
     padding: 15,
@@ -869,7 +868,7 @@ const styles = StyleSheet.create({
   },
 
   emptyCard: {
-    backgroundColor: 'rgba(255,255,255,0.78)',
+    backgroundColor: 'rgba(255,255,255,0.92)',
     marginHorizontal: 20,
     padding: 25,
     borderRadius: 16,
