@@ -92,11 +92,22 @@ Open the link on your Android device, download the APK, and install it.
 
 ## Project Structure
 
-```text
 vitaloop-amd/
+│
+├── assets/
 │
 ├── src/
 │   ├── components/
+│   │
+│   ├── constants/
+│   │
+│   ├── context/
+│   │   └── AuthContext.tsx
+│   │
+│   ├── navigation/
+│   │   ├── AppNavigator.tsx
+│   │   ├── AuthNavigator.tsx
+│   │   └── MainTabNavigator.tsx
 │   │
 │   ├── screens/
 │   │   ├── auth/
@@ -104,30 +115,38 @@ vitaloop-amd/
 │   │   │   └── RegisterScreen.tsx
 │   │   │
 │   │   └── main/
-│   │       ├── DashboardScreen.tsx
-│   │       ├── WaterScreen.tsx
-│   │       ├── ExerciseScreen.tsx
-│   │       ├── SleepScreen.tsx
-│   │       ├── MealScreen.tsx
 │   │       ├── CalculatorScreen.tsx
-│   │       ├── ProgressScreen.tsx
+│   │       ├── DashboardScreen.tsx
+│   │       ├── ExerciseScreen.tsx
+│   │       ├── MealScreen.tsx
 │   │       ├── ProfileScreen.tsx
-│   │       └── SettingsScreen.tsx
+│   │       ├── ProgressScreen.tsx
+│   │       ├── SettingsScreen.tsx
+│   │       ├── SleepScreen.tsx
+│   │       └── WaterScreen.tsx
 │   │
-│   ├── navigation/
-│   ├── context/
 │   ├── services/
+│   │   ├── exerciseService.ts
+│   │   ├── firebase.ts
+│   │   ├── mealService.ts
+│   │   ├── sleepService.ts
+│   │   └── waterService.ts
+│   │
 │   ├── types/
-│   ├── utils/
-│   └── constants/
+│   │   └── water.ts
+│   │
+│   └── utils/
 │
 ├── App.tsx
+├── app.json
+├── eas.json
 ├── package.json
 ├── app.json
 ├── eas.json
-└── README.md
-```
-
+├── package-lock.json
+├── tsconfig.json
+├── README.md
+└── LICENSE
 ## Installation and Setup
 
 ### Prerequisites
