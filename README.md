@@ -4,6 +4,19 @@ VitaLoop is a mobile application designed to help users manage and monitor their
 
 The application allows users to track water intake, exercise, sleep, and meals while monitoring their health progress through a simple and user-friendly interface.
 
+## 📱 Download Android App
+
+You can download and install the VitaLoop Android application using the link below.
+
+**[Download VitaLoop APK](https://expo.dev/accounts/thakshimadhu/projects/vitaloop-amd/builds/d5bc461d-fd5c-4f29-8a2d-3f0bc36eb937)**
+
+- Platform: Android
+- Version: 1.0.0
+- Build Type: APK
+- Build Status: Successful
+
+Open the link on your Android device, download the APK, and install it.
+
 ## Features
 
 ### 1. User Authentication
@@ -110,6 +123,8 @@ vitaloop-amd/
 │
 ├── App.tsx
 ├── package.json
+├── app.json
+├── eas.json
 └── README.md
 ```
 
@@ -122,7 +137,7 @@ Make sure the following tools are installed:
 - Node.js
 - npm
 - Visual Studio Code
-- Expo Go (on an Android or iOS device)
+- Expo Go (for development)
 
 ### 1. Clone the Repository
 
