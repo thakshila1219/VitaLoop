@@ -1,5 +1,6 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+
 import {
   View,
   Text,
@@ -13,9 +14,253 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../hooks/useAuth';
 
+import {
+  ReminderType,
+  ReminderSettings,
+  ReminderTimes,
+  defaultReminderSettings,
+  defaultReminderTimes,
+  requestNotificationPermission,
+  getReminderSettings,
+  getReminderTimes,
+  saveReminderSettings,
+  scheduleReminder,
+  cancelAllReminders,
+} from '../../services/reminderService';
+
 export default function SettingsScreen() {
   const navigation = useNavigation<any>();
   const { logout } = useAuth();
+
+  const [reminderSettings, setReminderSettings] =
+    useState<ReminderSettings>(defaultReminderSettings);
+
+  const [reminderTimes, setReminderTimes] =
+    useState<ReminderTimes>(defaultReminderTimes);
+
+  const [saving, setSaving] = useState(false);
+
+  // Saved reminder settings load kirima
+  useEffect(() => {
+    const loadReminders = async () => {
+      try {
+        const settings = await getReminderSettings();
+        const times = await getReminderTimes();
+
+        setReminderSettings(settings);
+        setReminderTimes(times);
+      } catch (error) {
+        console.log('Unable to load reminders:', error);
+      }
+    };
+
+    loadReminders();
+  }, []);
+
+  // Enabled reminders nawatha schedule kirima
+  const rebuildReminders = async (
+    settings: ReminderSettings,
+    times: ReminderTimes,
+  ) => {
+    await cancelAllReminders();
+
+    const reminderTypes: ReminderType[] = [
+      'water',
+      'exercise',
+      'sleep',
+    ];
+
+    for (const type of reminderTypes) {
+      if (settings[type]) {
+        await scheduleReminder(
+          type,
+          times[type].hour,
+          times[type].minute,
+        );
+      }
+    }
+  };
+
+  // Reminder ON / OFF kirima
+  const handleToggleReminder = async (type: ReminderType) => {
+    if (saving) return;
+
+    const newStatus = !reminderSettings[type];
+
+    try {
+      setSaving(true);
+
+      // Permission request karanne reminder ON karaddi pamanai
+      if (newStatus) {
+        const permissionGranted =
+          await requestNotificationPermission();
+
+        if (!permissionGranted) {
+          Alert.alert(
+            'Permission Required',
+            'Please allow notifications from your device settings to receive wellness reminders.',
+          );
+          return;
+        }
+      }
+
+      const updatedSettings: ReminderSettings = {
+        ...reminderSettings,
+        [type]: newStatus,
+      };
+
+      await saveReminderSettings(updatedSettings, reminderTimes);
+
+      await rebuildReminders(updatedSettings, reminderTimes);
+
+      setReminderSettings(updatedSettings);
+
+      Alert.alert(
+        'Success',
+        `${type.charAt(0).toUpperCase() + type.slice(1)} reminder ${
+          newStatus ? 'enabled' : 'disabled'
+        } successfully.`,
+      );
+    } catch (error) {
+      console.log('Reminder toggle error:', error);
+
+      Alert.alert(
+        'Error',
+        'Unable to update reminder. Please try again.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Reminder time minutes 30n wenas kirima
+  const handleChangeTime = async (
+    type: ReminderType,
+    direction: number,
+  ) => {
+    if (saving) return;
+
+    try {
+      setSaving(true);
+
+      const currentTime = reminderTimes[type];
+
+      let totalMinutes =
+        currentTime.hour * 60 +
+        currentTime.minute +
+        direction * 30;
+
+      // Dawase time range eka athule thabima
+      totalMinutes = (totalMinutes + 1440) % 1440;
+
+      const updatedTimes: ReminderTimes = {
+        ...reminderTimes,
+        [type]: {
+          hour: Math.floor(totalMinutes / 60),
+          minute: totalMinutes % 60,
+        },
+      };
+
+      await saveReminderSettings(reminderSettings, updatedTimes);
+
+      if (reminderSettings[type]) {
+        await rebuildReminders(reminderSettings, updatedTimes);
+      }
+
+      setReminderTimes(updatedTimes);
+    } catch (error) {
+      console.log('Reminder time error:', error);
+
+      Alert.alert(
+        'Error',
+        'Unable to update reminder time.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Time eka display kirima
+  const formatTime = (hour: number, minute: number) => {
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+
+    return `${displayHour}:${String(minute).padStart(2, '0')} ${period}`;
+  };
+
+  // Reminder card display kirima
+  const renderReminderCard = (
+    type: ReminderType,
+    emoji: string,
+    title: string,
+    description: string,
+  ) => {
+    const enabled = reminderSettings[type];
+    const time = reminderTimes[type];
+
+    return (
+      <View style={styles.reminderCard} key={type}>
+        <View style={styles.reminderTop}>
+          <View style={styles.optionIcon}>
+            <Text style={styles.optionEmoji}>{emoji}</Text>
+          </View>
+
+          <View style={styles.optionInfo}>
+            <Text style={styles.optionTitle}>{title}</Text>
+
+            <Text style={styles.optionDescription}>
+              {description}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={[
+              styles.toggleButton,
+              enabled && styles.toggleButtonActive,
+            ]}
+            onPress={() => handleToggleReminder(type)}
+            disabled={saving}
+            activeOpacity={0.8}
+          >
+            <Text
+              style={[
+                styles.toggleText,
+                enabled && styles.toggleTextActive,
+              ]}
+            >
+              {enabled ? 'ON' : 'OFF'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.timeContainer}>
+          <Text style={styles.timeLabel}>Reminder Time</Text>
+
+          <View style={styles.timeControls}>
+            <TouchableOpacity
+              style={styles.timeButton}
+              onPress={() => handleChangeTime(type, -1)}
+              disabled={saving}
+            >
+              <Text style={styles.timeButtonText}>−</Text>
+            </TouchableOpacity>
+
+            <Text style={styles.timeText}>
+              {formatTime(time.hour, time.minute)}
+            </Text>
+
+            <TouchableOpacity
+              style={styles.timeButton}
+              onPress={() => handleChangeTime(type, 1)}
+              disabled={saving}
+            >
+              <Text style={styles.timeButtonText}>+</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    );
+  };
 
   const handleLogout = () => {
     Alert.alert(
@@ -94,6 +339,42 @@ export default function SettingsScreen() {
 
           <Text style={styles.arrow}>›</Text>
         </TouchableOpacity>
+
+        {/* Smart Reminders */}
+        <Text style={styles.sectionTitle}>
+          SMART REMINDERS
+        </Text>
+
+        <View style={styles.reminderInfo}>
+          <Text style={styles.reminderInfoEmoji}>🔔</Text>
+
+          <Text style={styles.reminderInfoText}>
+            Set daily reminders to stay consistent with your
+            wellness routine. Use + and − to change the time
+            by 30 minutes.
+          </Text>
+        </View>
+
+        {renderReminderCard(
+          'water',
+          '💧',
+          'Water Reminder',
+          'Remember to stay hydrated',
+        )}
+
+        {renderReminderCard(
+          'exercise',
+          '🏃',
+          'Exercise Reminder',
+          'Keep your body active',
+        )}
+
+        {renderReminderCard(
+          'sleep',
+          '🌙',
+          'Sleep Reminder',
+          'Make time for a peaceful sleep',
+        )}
 
         {/* App Information */}
         <Text style={styles.sectionTitle}>
@@ -299,6 +580,119 @@ const styles = StyleSheet.create({
     color: '#168C70',
     fontSize: 28,
     marginLeft: 8,
+  },
+
+  // Smart Reminder styles
+  reminderInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(20,75,59,0.88)',
+    marginHorizontal: 17,
+    padding: 14,
+    borderRadius: 15,
+    marginBottom: 13,
+  },
+
+  reminderInfoEmoji: {
+    fontSize: 23,
+    marginRight: 10,
+  },
+
+  reminderInfoText: {
+    flex: 1,
+    color: '#FFFFFF',
+    fontSize: 12,
+    lineHeight: 19,
+  },
+
+  reminderCard: {
+    backgroundColor: 'rgba(255,255,255,0.84)',
+    padding: 16,
+    borderRadius: 18,
+    marginHorizontal: 17,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.75)',
+    elevation: 4,
+    shadowColor: '#173D2D',
+    shadowOpacity: 0.13,
+    shadowRadius: 7,
+    shadowOffset: { width: 0, height: 3 },
+  },
+
+  reminderTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  toggleButton: {
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#E8ECE9',
+    borderWidth: 1,
+    borderColor: '#CFD9D2',
+  },
+
+  toggleButtonActive: {
+    backgroundColor: '#168C70',
+    borderColor: '#168C70',
+  },
+
+  toggleText: {
+    color: '#71877B',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+
+  toggleTextActive: {
+    color: '#FFFFFF',
+  },
+
+  timeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 15,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#E4ECE6',
+  },
+
+  timeLabel: {
+    color: '#71877B',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  timeControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 13,
+  },
+
+  timeButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: '#E2F3EA',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  timeButtonText: {
+    color: '#168C70',
+    fontSize: 21,
+    fontWeight: 'bold',
+    lineHeight: 25,
+  },
+
+  timeText: {
+    color: '#203D35',
+    fontSize: 14,
+    fontWeight: 'bold',
+    minWidth: 75,
+    textAlign: 'center',
   },
 
   logoutButton: {

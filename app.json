@@ -10,10 +10,11 @@
       "supportsTablet": true
     },
     "android": {
-  "package": "com.thakshila.vitaloop",
-  "permissions": [
-    "INTERNET"
-  ],
+      "package": "com.thakshila.vitaloop",
+      "permissions": [
+        "INTERNET",
+        "POST_NOTIFICATIONS"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -22,6 +23,16 @@
       },
       "predictiveBackGestureEnabled": false
     },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "wellness-reminders"
+        }
+      ],
+      "expo-font",
+      "expo-status-bar"
+    ],
     "web": {
       "favicon": "./assets/favicon.png"
     },

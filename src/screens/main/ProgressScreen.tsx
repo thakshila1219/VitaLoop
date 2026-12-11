@@ -18,6 +18,7 @@ import { getWaterRecords } from '../../services/waterService';
 import { getExerciseRecords } from '../../services/exerciseService';
 import { getSleepRecords } from '../../services/sleepService';
 import { getMealRecords } from '../../services/mealService';
+import { getMoodRecords } from '../../services/moodService';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -31,6 +32,7 @@ export default function ProgressScreen() {
   const [exerciseData, setExerciseData] = useState<number[]>([]);
   const [sleepData, setSleepData] = useState<number[]>([]);
   const [mealData, setMealData] = useState<number[]>([]);
+  const [moodData, setMoodData] = useState<number[]>([]);
 
   const [labels, setLabels] = useState<string[]>([]);
 
@@ -41,18 +43,22 @@ export default function ProgressScreen() {
       setLoading(true);
       setError('');
 
+      // Load all wellness records together
       const [
         waterRecords,
         exerciseRecords,
         sleepRecords,
         mealRecords,
+        moodRecords,
       ] = await Promise.all([
         getWaterRecords(user.uid),
         getExerciseRecords(user.uid),
         getSleepRecords(user.uid),
         getMealRecords(user.uid),
+        getMoodRecords(user.uid),
       ]);
 
+      // Generate the last 7 local calendar dates
       const dates: string[] = [];
 
       for (let i = 6; i >= 0; i--) {
@@ -66,6 +72,7 @@ export default function ProgressScreen() {
         dates.push(`${year}-${month}-${day}`);
       }
 
+      // Convert dates into weekday labels
       const newLabels = dates.map((date) => {
         const dateObject = new Date(`${date}T12:00:00`);
 
@@ -74,6 +81,7 @@ export default function ProgressScreen() {
         });
       });
 
+      // Calculate daily water intake
       const weeklyWater = dates.map((date) =>
         waterRecords
           .filter((record) => record.date === date)
@@ -84,6 +92,7 @@ export default function ProgressScreen() {
           ),
       );
 
+      // Calculate daily exercise duration
       const weeklyExercise = dates.map((date) =>
         exerciseRecords
           .filter((record) => record.date === date)
@@ -94,6 +103,7 @@ export default function ProgressScreen() {
           ),
       );
 
+      // Calculate daily sleep duration
       const weeklySleep = dates.map((date) =>
         sleepRecords
           .filter((record) => record.date === date)
@@ -104,6 +114,7 @@ export default function ProgressScreen() {
           ),
       );
 
+      // Calculate daily calorie intake
       const weeklyMeals = dates.map((date) =>
         mealRecords
           .filter((record) => record.date === date)
@@ -114,11 +125,35 @@ export default function ProgressScreen() {
           ),
       );
 
+      // Calculate daily average mood energy level
+      const weeklyMood = dates.map((date) => {
+        const dailyMoodRecords = moodRecords.filter(
+          (record) => record.date === date,
+        );
+
+        if (dailyMoodRecords.length === 0) {
+          return 0;
+        }
+
+        const totalEnergy = dailyMoodRecords.reduce(
+          (total, record) =>
+            total + Number(record.energyLevel || 0),
+          0,
+        );
+
+        return Number(
+          (totalEnergy / dailyMoodRecords.length).toFixed(1),
+        );
+      });
+
+      // Update chart states
       setLabels(newLabels);
       setWaterData(weeklyWater);
       setExerciseData(weeklyExercise);
       setSleepData(weeklySleep);
       setMealData(weeklyMeals);
+      setMoodData(weeklyMood);
+
     } catch (err) {
       console.error('Progress loading error:', err);
       setError('Unable to load progress data.');
@@ -127,6 +162,7 @@ export default function ProgressScreen() {
     }
   }, [user?.uid]);
 
+  // Refresh progress whenever this screen is focused
   useFocusEffect(
     useCallback(() => {
       loadProgress();
@@ -134,7 +170,6 @@ export default function ProgressScreen() {
   );
 
   // Shared chart configuration
-  // Emerald green bar colour
   const chartConfig = {
     backgroundGradientFrom: 'rgba(255,255,255,0)',
     backgroundGradientTo: 'rgba(255,255,255,0)',
@@ -369,6 +404,47 @@ export default function ProgressScreen() {
           />
         </View>
 
+        {/* Mood & Energy Chart */}
+        <View style={styles.card}>
+          <View style={styles.cardHeading}>
+            <View style={styles.iconCircle}>
+              <Text style={styles.cardEmoji}>😊</Text>
+            </View>
+
+            <View style={styles.cardHeadingText}>
+              <Text style={styles.cardTitle}>
+                Mood & Energy
+              </Text>
+
+              <Text style={styles.cardDescription}>
+                Daily average energy level (1–10)
+              </Text>
+            </View>
+          </View>
+
+          <BarChart
+            data={{
+              labels,
+              datasets: [{ data: moodData }],
+            }}
+            width={screenWidth - 60}
+            height={220}
+            chartConfig={{
+              ...chartConfig,
+              decimalPlaces: 1,
+            }}
+            yAxisLabel=""
+            yAxisSuffix="/10"
+            fromZero
+            showValuesOnTopOfBars
+            style={styles.chart}
+          />
+
+          <Text style={styles.moodInfo}>
+            Higher values indicate higher reported energy levels.
+          </Text>
+        </View>
+
         <Text style={styles.footerText}>
           Keep going! Every healthy choice matters. 🌿
         </Text>
@@ -517,6 +593,14 @@ const styles = StyleSheet.create({
   chart: {
     borderRadius: 14,
     marginLeft: -10,
+  },
+
+  moodInfo: {
+    color: '#667F73',
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 5,
+    marginBottom: 4,
   },
 
   loaderContainer: {

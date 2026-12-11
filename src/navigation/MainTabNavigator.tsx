@@ -13,6 +13,9 @@ import ProgressScreen from '../screens/main/ProgressScreen';
 import ProfileScreen from '../screens/main/ProfileScreen';
 import CalculatorScreen from '../screens/main/CalculatorScreen';
 import SettingsScreen from '../screens/main/SettingsScreen';
+import MoodTrackerScreen from '../screens/main/MoodTrackerScreen';
+import AchievementsScreen from '../screens/main/AchievementsScreen';
+import FutureSelfScreen from '../screens/main/FutureSelfScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -46,6 +49,18 @@ const tabIcons: Record<
   Exercise: {
     active: 'barbell',
     inactive: 'barbell-outline',
+  },
+  Mood: {
+    active: 'happy',
+    inactive: 'happy-outline',
+  },
+  Achievements: {
+    active: 'trophy',
+    inactive: 'trophy-outline',
+  },
+  FutureSelf: {
+    active: 'sparkles',
+    inactive: 'sparkles-outline',
   },
   Profile: {
     active: 'person',
@@ -121,6 +136,9 @@ export default function MainTabNavigator() {
       <Tab.Screen name="Water" component={WaterScreen} />
       <Tab.Screen name="Sleep" component={SleepScreen} />
       <Tab.Screen name="Exercise" component={ExerciseScreen} />
+      <Tab.Screen name="Mood" component={MoodTrackerScreen} />
+      <Tab.Screen name="Achievements" component={AchievementsScreen} />
+      <Tab.Screen name="FutureSelf" component={FutureSelfScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
       <Tab.Screen name="Progress" component={ProgressScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
