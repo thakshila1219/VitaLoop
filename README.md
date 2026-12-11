@@ -1,81 +1,117 @@
 # VitaLoop – Personal Health & Wellness Tracker
 
-VitaLoop is a mobile application designed to help users manage and monitor their daily health and wellness activities in one place.
+VitaLoop is a mobile application designed to help users manage, track, and improve their daily health and wellness habits. It provides a centralized platform to monitor daily activities, understand personal wellness patterns, and build healthier routines.
 
-The application allows users to track water intake, exercise, sleep, and meals while monitoring their health progress through a simple and user-friendly interface.
+The application combines wellness tracking, progress visualization, smart reminders, achievements, and an AI-powered wellness assistant to support users in maintaining a balanced lifestyle.
 
 ## 📱 Download Android App
 
-You can download and install the VitaLoop Android application using the link below.
+**[Download VitaLoop APK](https://expo.dev/accounts/thakshimadhu/projects/vitaloop-amd/builds/e481044e-b319-4e42-a6d2-4c91fe4b3fe1)**
 
-**[Download VitaLoop APK](https://expo.dev/accounts/thakshimadhu/projects/vitaloop-amd/builds/d5bc461d-fd5c-4f29-8a2d-3f0bc36eb937)**
+| Detail | Information |
+|---|---|
+| Platform | Android |
+| Version | 1.0.0 |
+| Build Type | APK |
+| Build Status | Successful |
 
-- Platform: Android
-- Version: 1.0.0
-- Build Type: APK
-- Build Status: Successful
+Open the download link on an Android device, download the APK, and install it.
 
-Open the link on your Android device, download the APK, and install it.
-
-## Features
+## ✨ Features
 
 ### 1. User Authentication
-- User registration
-- Secure login and logout
+- User registration and login
+- Secure logout functionality
 - Firebase Authentication
 - User profile management
 
 ### 2. Dashboard
 - Daily wellness overview
 - Water intake summary
-- Exercise duration summary
+- Exercise activity summary
 - Sleep duration summary
-- Daily meal and calorie summary
+- Meal and calorie overview
 
 ### 3. Water Tracking
-- Add water intake records
-- View daily water consumption
-- Update existing records
-- Delete records
-- Daily water goal tracking
+- Record daily water intake
+- View water consumption records
+- Update and delete records
+- Monitor daily water goals
 
 ### 4. Exercise Tracking
-- Record daily exercises
-- Select exercise activities
+- Record daily exercise activities
+- Select exercise types
 - Track exercise duration
-- Update and delete exercise records
-- Daily exercise goal tracking
+- Update and delete records
+- Monitor daily exercise goals
 
 ### 5. Sleep Tracking
 - Record sleeping hours and minutes
-- View sleep records
+- View sleep history
 - Update and delete records
-- Daily sleep goal tracking
+- Monitor daily sleep goals
 
 ### 6. Meal Tracking
 - Record daily meals
 - Add food names and calorie amounts
 - Categorize meals into Breakfast, Lunch, Dinner, and Snacks
 - Update and delete meal records
-- Daily calorie summary
+- Monitor daily calorie intake
 
-### 7. BMI & Calorie Calculator
+### 7. Mood & Energy Tracker
+- Record daily moods
+- Track personal energy levels
+- Add optional mood notes
+- View mood history
+- Save and delete mood records
+
+### 8. BMI & Calorie Calculator
 - Calculate Body Mass Index (BMI)
 - Display BMI categories
 - Calculate Basal Metabolic Rate (BMR)
 - Estimate daily calorie requirements based on activity level
 
-### 8. Progress Tracking
-- Visualize wellness progress
-- View activity statistics
-- Monitor daily health goals using charts
+### 9. Progress Tracking
+- Visualize wellness progress through charts
+- Monitor water intake
+- Analyze exercise activities
+- Review sleep patterns
+- Track meal and calorie statistics
+- View mood and energy trends
 
-### 9. Profile & Settings
-- View and update profile details
-- Access application information
-- Logout functionality
+### 10. Smart Reminders
+- Water intake reminders
+- Exercise reminders
+- Sleep reminders
+- Enable or disable individual reminders
+- Customize reminder times
+- Receive scheduled local notifications
 
-## Technologies Used
+### 11. Achievements & Badges
+- Unlock wellness achievements
+- Track progress towards badges
+- Hydration achievements
+- Exercise achievements
+- Sleep achievements
+- Mood tracking achievements
+
+### 12. Future Self Simulator
+- Explore the potential impact of daily habits
+- Simulate wellness habit improvements
+- View a 7-day wellness forecast
+- Understand how consistent habits may influence wellness progress
+
+### 13. AI Wellness Assistant
+- AI-powered wellness chatbot
+- Ask questions about tracked wellness activities
+- Get summaries based on personal tracking data
+- Receive general wellness suggestions
+- Get recommendations for improving daily habits
+- Chat history saved locally on the device
+
+The AI assistant is designed for general wellness guidance and is not a substitute for professional medical advice.
+
+## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
@@ -88,21 +124,28 @@ Open the link on your Android device, download the APK, and install it.
 | React Navigation | Stack and Bottom Tab navigation |
 | React Native Chart Kit | Data visualization |
 | React Native SVG | SVG graphics and chart support |
+| Expo Notifications | Local notifications |
+| AsyncStorage | Local data persistence |
+| Google Gemini API | AI-powered wellness assistant |
+| Cloudflare Workers | Secure AI backend API |
 | Ionicons | Application icons |
 
-## Project Structure
+## 🏗️ Project Structure
 
+```text
 vitaloop-amd/
 │
 ├── assets/
 │
 ├── src/
 │   ├── components/
-│   │
 │   ├── constants/
 │   │
 │   ├── context/
 │   │   └── AuthContext.tsx
+│   │
+│   ├── hooks/
+│   │   └── useAuth.ts
 │   │
 │   ├── navigation/
 │   │   ├── AppNavigator.tsx
@@ -111,14 +154,14 @@ vitaloop-amd/
 │   │
 │   ├── screens/
 │   │   ├── auth/
-│   │   │   ├── LoginScreen.tsx
-│   │   │   └── RegisterScreen.tsx
-│   │   │
 │   │   └── main/
+│   │       ├── AchievementsScreen.tsx
 │   │       ├── CalculatorScreen.tsx
 │   │       ├── DashboardScreen.tsx
 │   │       ├── ExerciseScreen.tsx
+│   │       ├── FutureSelfScreen.tsx
 │   │       ├── MealScreen.tsx
+│   │       ├── MoodTrackerScreen.tsx
 │   │       ├── ProfileScreen.tsx
 │   │       ├── ProgressScreen.tsx
 │   │       ├── SettingsScreen.tsx
@@ -126,28 +169,35 @@ vitaloop-amd/
 │   │       └── WaterScreen.tsx
 │   │
 │   ├── services/
+│   │   ├── achievementService.ts
+│   │   ├── aiService.ts
 │   │   ├── exerciseService.ts
 │   │   ├── firebase.ts
 │   │   ├── mealService.ts
+│   │   ├── moodService.ts
+│   │   ├── reminderService.ts
 │   │   ├── sleepService.ts
 │   │   └── waterService.ts
 │   │
 │   ├── types/
-│   │   └── water.ts
-│   │
 │   └── utils/
+│
+├── vitaloop-ai-backend/
+│   ├── src/
+│   │   └── index.ts
+│   ├── test/
+│   ├── package.json
+│   └── wrangler.jsonc
 │
 ├── App.tsx
 ├── app.json
 ├── eas.json
 ├── package.json
-├── app.json
-├── eas.json
 ├── package-lock.json
-├── tsconfig.json
-├── README.md
-└── LICENSE
-## Installation and Setup
+└── README.md
+```
+
+## ⚙️ Installation and Setup
 
 ### Prerequisites
 
@@ -156,7 +206,9 @@ Make sure the following tools are installed:
 - Node.js
 - npm
 - Visual Studio Code
-- Expo Go (for development)
+- Expo CLI / Expo tooling through npx
+- Git
+- A Firebase account
 
 ### 1. Clone the Repository
 
@@ -176,50 +228,112 @@ cd VitaLoop
 npm install
 ```
 
-### 4. Firebase Configuration
+### 4. Configure Firebase
 
 1. Create a Firebase project.
 2. Register a Firebase application.
-3. Configure Firebase Authentication with Email/Password.
+3. Enable Email/Password authentication.
 4. Create a Cloud Firestore database.
-5. Configure your Firebase credentials in:
+5. Configure your Firebase project credentials in:
 
 ```text
 src/services/firebase.ts
 ```
 
-Use your own Firebase project configuration. Do not publish private credentials or service account keys.
+Use your own Firebase project configuration. Never publish private keys, service account files, or confidential credentials.
 
-### 5. Run the Application
+### 5. Configure the AI Backend
+
+The AI Wellness Assistant uses a Cloudflare Worker backend connected to the Google Gemini API.
+
+Navigate to the backend directory:
+
+```bash
+cd vitaloop-ai-backend
+```
+
+Install backend dependencies:
+
+```bash
+npm install
+```
+
+Authenticate with Cloudflare:
+
+```bash
+npx wrangler login
+```
+
+Add your Gemini API key as a Cloudflare Worker secret:
+
+```bash
+npx wrangler secret put GEMINI_API_KEY
+```
+
+Enter the API key when prompted. Do not hardcode the key in the mobile application or commit it to GitHub.
+
+Deploy the backend:
+
+```bash
+npx wrangler deploy
+```
+
+The mobile application's AI service communicates with the deployed backend through `src/services/aiService.ts`.
+
+### 6. Run the Mobile Application
+
+Return to the project root:
+
+```bash
+cd ..
+```
+
+Start Expo:
 
 ```bash
 npx expo start
 ```
 
-Scan the QR code using Expo Go to run the application on your mobile device.
+Scan the QR code using Expo Go to run the application during development.
 
-## Firebase Collections
+## 🗄️ Firebase Collections
 
 The application uses Cloud Firestore to store user and wellness information.
 
-- `users`
-- `waterRecords`
-- `exerciseRecords`
-- `sleepRecords`
-- `mealRecords`
+| Collection | Purpose |
+|---|---|
+| `users` | User profile information |
+| `waterRecords` | Water intake records |
+| `exerciseRecords` | Exercise records |
+| `sleepRecords` | Sleep records |
+| `mealRecords` | Meal and calorie records |
+| `moodRecords` | Mood and energy records |
 
 User-specific access is controlled through Firestore security rules.
 
-## Application Purpose
+## 🔐 Security and Privacy
 
-The main purpose of VitaLoop is to encourage users to develop healthy daily habits by tracking their wellness activities and monitoring their progress.
+- Firebase Authentication is used to authenticate users.
+- Firestore records are associated with individual user accounts.
+- The AI backend verifies Firebase authentication tokens.
+- Gemini API credentials are stored as Cloudflare Worker secrets.
+- Only selected wellness summary information is sent to the AI service.
+- User identifiers and private mood notes are excluded from the AI wellness summary.
 
-## Developer
+## 🎯 Project Purpose
+
+The main purpose of VitaLoop is to encourage users to develop healthy daily habits through consistent tracking, progress monitoring, personalized wellness insights, and intelligent assistance.
+
+By combining traditional wellness tracking with AI-powered features, VitaLoop aims to provide a more engaging and supportive personal wellness experience.
+
+## 👩‍💻 Developer
 
 **Thakshila Madushani**
 
 GitHub: [thakshila1219](https://github.com/thakshila1219)
 
-## License
+Repository: [VitaLoop](https://github.com/thakshila1219/VitaLoop)
+
+## 📄 License
 
 This project was developed for academic coursework purposes.
